@@ -1,0 +1,19 @@
+UNDANGAN PERNIKAHAN
+
+COBA DI LAPTOP
+1. Ekstrak ZIP ini. Jangan dibuka dari dalam ZIP.
+2. Klik dua kali index.html.
+3. Tekan "Atur undangan" untuk mengisi nama, foto, baju, lagu, dan rekening.
+
+PASANG DI GITHUB PAGES
+Upload SEMUA isi folder ini, termasuk folder "aset". index.html saja tidak cukup.
+
+SUPAYA TAMU MELIHAT ISIANMU (SUPABASE)
+1. Buka supabase.sql, ganti GANTI-KATA-SANDI-PANJANG di bagian bawah.
+2. Jalankan seluruh isinya di Supabase > SQL Editor.
+3. Buka pengaturan.js, isi url dan anonKey (Publishable key, berawalan sb_publishable_. JANGAN Secret key).
+4. Upload ulang pengaturan.js.
+5. Buka alamat-undangan/?admin, isi data, Simpan, lalu Publikasikan.
+
+LINK TAMU
+alamat-undangan/?to=Budi   -> nama tamu terisi otomatis

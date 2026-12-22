@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Undangan Pernikahan</title>
+<meta name="theme-color" content="#7d1424">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Playfair+Display:ital,wght@0,700;1,600;1,700&display=swap">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<canvas id="game" aria-label="Taman pernikahan interaktif"></canvas>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="pill me"><canvas id="ava" width="88" height="88"></canvas><div><strong id="meName"></strong><small id="meProg"></small></div></div>
+    <div class="acts">
+      <button id="btnMap" class="ic" aria-label="Denah" title="Denah">🗺️</button>
+      <button id="btnMusic" class="ic" aria-label="Musik" title="Musik">🔇</button>
+      <button id="btnSetup" class="ic own" aria-label="Atur undangan" title="Atur undangan">⚙️</button>
+      <button id="btnMe" class="ic" aria-label="Ganti karakter" title="Ganti karakter">👤</button>
+    </div>
+  </div>
+  <div id="mini" hidden><div class="mapwrap"><img src="aset/peta-kecil.webp" alt="Denah taman"><span id="dot"></span></div><p>Ketuk ikon untuk berjalan ke sana</p></div>
+  <div class="bottom">
+    <div class="zoom"><button id="zIn" class="ic" aria-label="Perbesar">+</button><button id="zOut" class="ic" aria-label="Perkecil">−</button></div>
+    <button id="prompt" hidden></button>
+    <div class="emo"><button data-e="👋 Hai!" aria-label="Sapa">👋</button><button data-e="❤️ Selamat!" aria-label="Selamat">❤️</button><button data-e="🎉 Hore!" aria-label="Hore">🎉</button></div>
+  </div>
+  <nav id="dock" aria-label="Menu undangan"></nav>
+</div>
+
+<section id="cover">
+  <div class="scene"><img class="bg" src="aset/pelaminan.webp" alt=""><div class="duo"><img id="cvG" alt=""><img id="cvB" alt=""></div></div>
+  <div class="panel">
+    <p class="tag">Undangan Pernikahan</p>
+    <h1 id="cvName"></h1>
+    <p id="cvDate"></p>
+    <form id="join">
+      <label for="inName">Kepada Yth.</label>
+      <input id="inName" maxlength="24" placeholder="Tulis namamu di sini" autocomplete="name">
+      <label for="inGreet">Sapaan singkat (boleh kosong)</label>
+      <input id="inGreet" maxlength="42" placeholder="Selamat berbahagia ya!">
+      <div class="seg" role="group" aria-label="Pilih karakter"><button type="button" data-g="m">Pria</button><button type="button" data-g="f">Wanita</button></div>
+      <div id="chars"></div>
+      <button class="go">Masuk ke Undangan</button>
+      <button type="button" id="cvSetup" class="lnk own">⚙️ Atur undangan</button>
+    </form>
+  </div>
+</section>
+
+<section id="voice" aria-label="Sambutan mempelai" hidden>
+  <div class="vface"><img id="vG" alt=""><img id="vB" alt=""></div>
+  <h2></h2><blockquote></blockquote>
+  <div class="ctl"><button type="button" id="vPlay" aria-label="Putar atau jeda">▶</button>
+  <svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22C25 22 35 10 55 16S85 38 105 30S135 4 155 8S185 40 205 32S235 14 255 20S285 22 300 22" fill="none" stroke="#dccfb9" stroke-width="3"/><path id="vLine" d="M0 22C25 22 35 10 55 16S85 38 105 30S135 4 155 8S185 40 205 32S235 14 255 20S285 22 300 22" fill="none" stroke="#b3172b" stroke-width="3.6" pathLength="100" stroke-dasharray="0 100"/></svg><span id="vTime">0:00</span></div>
+  <button type="button" class="lnk" id="vSkip">Lewati sambutan</button>
+</section>
+
+<div id="intro" hidden><div><p>Selamat datang,</p><strong></strong><p class="s"></p></div><small>Ketuk untuk lewati</small></div>
+<div id="modal" hidden><div class="card" role="dialog" aria-modal="true"><button class="x" aria-label="Tutup">✕</button><div id="body"></div></div></div>
+<div id="zoomimg" hidden></div>
+<form id="pub" hidden><span>☁️ Ada perubahan yang belum dilihat tamu</span><input type="password" placeholder="Kata sandi undangan" aria-label="Kata sandi undangan" autocomplete="current-password" required><button>Publikasikan</button></form>
+<div id="toast" role="status"></div>
+<script src="pengaturan.js"></script>
+<script src="photobooth.js"></script>
+<script src="undangan.js"></script>
+</body>
+</html>
