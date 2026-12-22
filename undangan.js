@@ -31,17 +31,31 @@ if (saved) apply(saved); else if (OLD) { const { musicMode, voiceVer, musicVer, 
 const SB = window.SUPABASE || {}, online = Boolean(SB.url && SB.anonKey), admin = query.has("admin"), owner = !online || admin;
 document.body.classList.toggle("guest", !owner);
 async function api(path, body) {
-  const r = await fetch(SB.url.trim().replace(/\/+$/, "") + "/rest/v1/" + path, { method: body ? "POST" : "GET", headers: { apikey: SB.anonKey.trim(), ...(SB.anonKey.trim().startsWith("eyJ") ? { Authorization: `Bearer ${SB.anonKey.trim()}` } : {}), "Content-Type": "application/json", ...(body && !path.startsWith("rpc") ? { Prefer: "return=minimal" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetch(SB.url.trim().replace(/\/+$/, "") + "/rest/v1/" + path, { method: body ? "POST" : "GET", headers: { apikey: SB.anonKey.trim(), ...(SB.anonKey.trim().startsWith("eyJ") ? { Authorization: `Bearer ${SB.anonKey.trim()}` } : {}), "Content-Type": "application/json", ...(body && !path.startsWith("rpc") ? { Prefer: "return=minimal" } : {}) }, body: body ? JSON.stringify(body) : undefined, ...(body || !AbortSignal.timeout ? {} : { signal: AbortSignal.timeout(15000) }) });
   if (!r.ok) throw new Error(`Supabase ${r.status}`);
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
 let dirty = online && admin && store.get(CKEY + "_kotor", false), version = online && saved ? store.get(CKEY + "_versi", "") : "";
-function setDirty(v) { dirty = v; store.set(CKEY + "_kotor", v); $("#pub").hidden = !(online && admin && v); }
+function setDirty(v) { dirty = v; store.set(CKEY + "_kotor", v); const on = online && admin && v; $("#pub").hidden = !on; document.body.classList.toggle("adabar", on); }
 function save() {
   if (!owner) return;
   if (!store.set(CKEY, cfg)) toast("Penyimpanan browser penuh. Kurangi jumlah foto.");
   if (online && admin) setDirty(true);
   sync();
+}
+// Tirai pembuka: nama baru tampil setelah data dari Supabase sampai
+const veil = online ? document.createElement("div") : null;
+if (veil) {
+  veil.id = "tirai"; veil.setAttribute("role", "status"); veil.innerHTML = '<b aria-hidden="true">💌</b><p>Membuka undangan…</p><button type="button" hidden>Coba lagi</button>';
+  const st = document.createElement("style"); st.textContent = "#tirai{position:fixed;inset:0;z-index:45;background:#35090f;color:#fff3df;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-weight:700;transition:opacity .45s}#tirai.pergi{opacity:0;pointer-events:none}#tirai b{font-size:3.4rem;animation:denyut 1.1s ease-in-out infinite}#tirai button{border:0;border-radius:12px;background:#e0b455;color:#35090f;font-weight:800;padding:12px 22px}@keyframes denyut{50%{transform:scale(1.14)}}";
+  document.head.append(st); document.body.append(veil);
+}
+const unveil = () => { if (!veil || veil.classList.contains("pergi")) return; veil.classList.add("pergi"); setTimeout(() => veil.remove(), 500); };
+async function firstPull() {
+  const [b, p, t] = [$("b", veil), $("p", veil), $("button", veil)]; b.hidden = false; t.hidden = true; p.textContent = "Membuka undangan…";
+  if (saved) setTimeout(unveil, 2500);      // tamu lama: pakai simpanan kalau internet lambat
+  try { await pull(); await Promise.race([Promise.all([gSrc(), bSrc()].map((n) => img(n).decode().catch(() => {}))), new Promise((ok) => setTimeout(ok, 2500))]); unveil(); }
+  catch { if (saved) return unveil(); b.hidden = true; t.hidden = false; p.textContent = "Undangan belum bisa dimuat. Cek internetmu, lalu coba lagi."; t.onclick = firstPull; }
 }
 async function pull() {
   if (!online || dirty) return;
@@ -65,7 +79,7 @@ function slot(id, verKey) {
     const b = await (await fetch(r.audio)).blob(); s.url = URL.createObjectURL(b); s.ver = v; return s.url;
   };
   s.put = (blob) => new Promise((ok, no) => {
-    if (blob.size > MAX_AUDIO) return no(new Error(`File ${(blob.size / 1e6).toFixed(1)} MB, terlalu besar. Maksimal 2,6 MB.`));
+    if (blob.size > MAX_AUDIO) return no(new Error(`File ${(blob.size / 1e6).toFixed(1)} MB, terlalu besar untuk diunggah di sini (maksimal 2,6 MB). Untuk lagu besar, taruh filenya di GitHub lalu pilih "Nama file atau link MP3".`));
     const c = new Blob([blob], { type: (blob.type || "audio/mpeg").split(";")[0] }), rd = new FileReader();
     rd.onerror = () => no(new Error("File gagal dibaca."));
     rd.onload = async () => { if (!AUD_OK.test(rd.result)) return no(new Error("Format tidak didukung. Pakai MP3 atau M4A.")); const v = Date.now(); await kv(id, { ver: v, audio: rd.result, pending: true }); cfg[verKey] = v; s.pending = true; ok(); };
@@ -273,12 +287,12 @@ function fountain() {
 const COUPLE = [[678, 226, gSrc], [720, 228, bSrc]], CPH = 88;
 const visited = new Set(store.get(CKEY + "_lihat", []));
 
-let T = 0, last = performance.now(), playing = false, busy = true, intro = null, slow = 0;
+let skip = 0, T = 0, last = performance.now(), playing = false, busy = true, intro = null, slow = 0;
 const keys = {};
 function frame(now) {
   const raw = now - last, dt = clamp(raw / 1000, 0, 0.05); last = now; T += dt;
   if (playing && raw < 400 && !lowQ) { slow = slow * 0.97 + (raw > 36 ? 0.03 : 0); if (slow > 0.8) { lowQ = true; fit(); } }
-  if ($("#cover").hidden) { update(dt); paint(); }
+  const popup = !$("#modal").hidden; if ($("#cover").hidden && !vr && (!popup || ++skip % 6 === 0)) { update(popup ? clamp(dt * 6, 0, 0.05) : dt); paint(); }
   requestAnimationFrame(frame);
 }
 function update(dt) {
@@ -373,7 +387,7 @@ $$(".seg button").forEach((b) => (b.onclick = () => { gender = b.dataset.g; char
 chars();
 function sync() {
   const n = `${cfg.groomNick} & ${cfg.brideNick}`; document.title = `Undangan Pernikahan ${n}`; $("#cvName").textContent = n; $("#cvDate").textContent = fmtDate(cfg.eventDate);
-  $("#cvG").src = `aset/${gSrc()}.webp`; $("#cvB").src = `aset/${bSrc()}.webp`; $("#cvB").style.height = cfg.brideStyle === "minang" ? "104%" : ""; img(gSrc()); img(bSrc()); voice.load().catch(() => {}); if (cfg.musicMode === "file") song.load().catch(() => {});
+  $("#cvG").src = `aset/${gSrc()}.webp`; $("#cvB").src = `aset/${bSrc()}.webp`; $("#cvB").style.height = cfg.brideStyle === "minang" ? "104%" : ""; img(gSrc()); img(bSrc()); readyVoice().catch(() => {}); if (cfg.musicMode === "file") song.load().catch(() => {});
 }
 $("#join").onsubmit = (e) => {
   e.preventDefault();
@@ -395,15 +409,30 @@ function endIntro() { if (!intro) return; if (!intro.walk) me.go(642, 527); intr
 $("#intro").onclick = endIntro;
 
 // ===================== SAMBUTAN SUARA =====================
-let vr = null;
+let vr = null, vWait = null;
+const SENYAP = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+voiceEl.preload = "auto";
+async function readyVoice() {          // unduh dan pasang rekaman dari awal, bukan saat diputar
+  const u = await voice.load(); if (!u || vr) return u;
+  if (voiceEl.dataset.u !== u) { voiceEl.dataset.u = u; voiceEl.src = u; voiceEl.load(); } return u;
+}
+const canPlay = () => new Promise((ok) => { if (voiceEl.readyState >= 4) return ok(); const f = () => { clearTimeout(t); voiceEl.removeEventListener("canplaythrough", f); ok(); }, t = setTimeout(f, 4000); voiceEl.addEventListener("canplaythrough", f); });
 function greeting(done) {
-  const src = cfg.voiceVer && voice.ver === cfg.voiceVer ? voice.url : "", text = cfg.voiceText.trim(); if (!src && !text) return done();
+  const text0 = cfg.voiceText.trim(); if (!cfg.voiceVer && !text0) return done();
+  duck = true; songEl.pause(); const mine = (vWait = {});
+  if (!cfg.voiceVer) return play("", text0, done);
+  if (voiceEl.dataset.u !== voice.url || voice.ver !== cfg.voiceVer) { voiceEl.dataset.u = ""; voiceEl.src = SENYAP; voiceEl.play().catch(() => {}); }   // izin putar untuk iPhone
+  $("#voice h2").textContent = "Menyiapkan sambutan…"; $("#voice blockquote").textContent = ""; $(".vface").hidden = $(".ctl").hidden = true; $("#voice").hidden = false; $("#vSkip").onclick = () => { if (vWait === mine) { vWait = null; $("#voice").hidden = true; duck = false; if (musicOn) songEl.play().catch(() => {}); done(); } };
+  Promise.race([readyVoice().then(async (u) => { if (u) await canPlay(); return u; }).catch(() => ""), new Promise((ok) => setTimeout(() => ok(null), 12000))]).then((u) => { if (vWait !== mine) return; vWait = null; $("#vSkip").onclick = endVoice; if (u || text0) play(u || "", text0, done); else { $("#voice").hidden = true; duck = false; if (musicOn) songEl.play().catch(() => {}); done(); } });
+}
+function play(src, text, done) {
+  $(".vface").hidden = $(".ctl").hidden = false; $("#vSkip").onclick = endVoice;
   const w = cfg.voiceFrom, words = (text || "Terima kasih sudah membuka undangan kami.").split(/\s+/), q = $("#voice blockquote");
   $("#voice h2").textContent = `Pesan dari ${w === "both" ? `${cfg.groomNick} & ${cfg.brideNick}` : w === "groom" ? cfg.groomNick : cfg.brideNick}`;
   $("#vG").src = `aset/${gSrc()}.webp`; $("#vB").src = `aset/${bSrc()}.webp`; $("#vG").hidden = w === "bride"; $("#vB").hidden = w === "groom"; $(".vface").classList.toggle("both", w === "both"); $("#vB").style.top = cfg.brideStyle === "minang" ? "-20px" : "";
   q.textContent = ""; words.forEach((x) => { const s = document.createElement("span"); s.textContent = x + " "; q.append(s); });
   const sp = [...q.children], len = Math.max(4, words.length * 0.42), run = (vr = { done, src, t: 0, l: performance.now(), on: !src });
-  duck = true; songEl.pause(); $("#voice").hidden = false; if (src) { voiceEl.src = src; voiceEl.play().catch(() => {}); }
+  $("#voice").hidden = false; if (src) { if (voiceEl.currentTime > 0.05) voiceEl.currentTime = 0; voiceEl.play().catch(() => {}); }
   const tick = (n) => {
     if (vr !== run) return; const dt = clamp((n - run.l) / 1000, 0, 0.1); run.l = n; const total = src ? (isFinite(voiceEl.duration) && voiceEl.duration > 0 ? voiceEl.duration : cfg.voiceDur || len) : len;
     if (src) { run.t = voiceEl.currentTime; run.on = !voiceEl.paused; } else if (run.on) run.t += dt;
@@ -431,10 +460,10 @@ const body = $("#body"); let timer, cleanup, busyBefore = false;
 function open(id) {
   const f = VIEW[id]; if (!f) return; cleanup?.(); cleanup = null; clearInterval(timer);
   if ($("#modal").hidden) busyBefore = busy; busy = true; for (const k in keys) keys[k] = false;
-  $("#modal").hidden = false; $(".card").scrollTop = 0; f(); blip(620);
+  $("#modal").hidden = false; document.body.classList.add("popup"); $(".card").scrollTop = 0; f(); blip(620);
   if (SPOTS.some((s) => s.id === id) && !visited.has(id)) { visited.add(id); store.set(CKEY + "_lihat", [...visited]); dock(); if (visited.size === SPOTS.length) { shower(me.x, me.y - 60, 120, 260); chime(); toast("🎉 Semua tempat sudah kamu kunjungi!"); } }
 }
-function close() { if ($("#modal").hidden) return; cleanup?.(); cleanup = null; clearInterval(timer); $("#modal").hidden = true; busy = playing ? busyBefore : busy; if (playing && !intro && !vr) busy = false; }
+function close() { if ($("#modal").hidden) return; cleanup?.(); cleanup = null; clearInterval(timer); $("#modal").hidden = true; document.body.classList.remove("popup"); busy = playing ? busyBefore : busy; if (playing && !intro && !vr) busy = false; }
 $(".x").onclick = close; $("#modal").onclick = (e) => { if (e.target.id === "modal") close(); };
 const big = (src) => { const z = $("#zoomimg"); z.textContent = ""; const i = new Image(); i.src = src; i.alt = "Foto diperbesar"; z.append(i); z.hidden = false; }; $("#zoomimg").onclick = () => { $("#zoomimg").hidden = true; };
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m); } catch { toast(`Salin manual: ${t}`); } };
@@ -446,7 +475,7 @@ const VIEW = {
   mempelai() {
     const card = (r, tag, n, p, ph, i, ill) => `<div class="pf"><button class="pt" data-z="${ph ? 1 : ""}" aria-label="Perbesar foto ${esc(n)}">${ph ? `<img src="${ph}" alt="${esc(n)}">` : `<img class="ill" src="aset/${ill}.webp" alt="Ilustrasi ${esc(n)}">`}</button><b>${tag}</b><h3>${esc(n)}</h3><p>${esc(p)}</p>${ig(i) ? `<a href="https://www.instagram.com/${ig(i)}/" target="_blank" rel="noopener">@${ig(i)}</a>` : ""}</div>`;
     body.innerHTML = `<h2>${esc(cfg.groomNick)} & ${esc(cfg.brideNick)}</h2><p class="sub">Dengan memohon rahmat dan rida Tuhan, kami mengundang Bapak/Ibu/Saudara/i ke hari bahagia kami.</p><div class="two">${card("b", "Mempelai Wanita", cfg.brideFull, cfg.brideParents, cfg.bridePhoto, cfg.brideIg, bSrc())}${card("g", "Mempelai Pria", cfg.groomFull, cfg.groomParents, cfg.groomPhoto, cfg.groomIg, gSrc())}</div>${cfg.quote ? `<div class="box qt">${esc(cfg.quote)}</div>` : ""}${cfg.story ? `<div class="box"><h3>Cerita kami</h3><p>${esc(cfg.story)}</p></div>` : ""}<div class="row">${cfg.voiceVer || cfg.voiceText.trim() ? '<button class="b" id="hear">🎙️ Dengar sambutan</button>' : ""}<button class="b own" id="ed">⚙️ Ubah</button></div>`;
-    $$(".pt", body).forEach((b) => (b.onclick = () => big($("img", b).src))); $("#ed").onclick = () => open("atur"); if ($("#hear")) $("#hear").onclick = async () => { await voice.load().catch(() => {}); greeting(() => {}); };
+    $$(".pt", body).forEach((b) => (b.onclick = () => big($("img", b).src))); $("#ed").onclick = () => open("atur"); if ($("#hear")) $("#hear").onclick = () => greeting(() => {});
   },
   jadwal() {
     const t0 = new Date(`${cfg.eventDate}T${cfg.akadTime}:00`), z = (d) => d.toISOString().replace(/[-:]|\.\d+/g, ""), cal = isNaN(t0) ? "" : `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Pernikahan ${cfg.groomNick} & ${cfg.brideNick}`)}&dates=${z(t0)}/${z(new Date(+t0 + 6 * 36e5))}&location=${encodeURIComponent(`${cfg.venueName}, ${cfg.address}`)}`;
@@ -485,7 +514,7 @@ function boothView() {
   const cvs = $("#bc"), vid = $("#bv"), draw = () => Booth.draw(cvs, B.id, src, data()), thumbs = () => $$(".frames button", body).forEach((b) => Booth.draw($("canvas", b), b.dataset.f, src, { ...data(), stickers: null }));
   const stop = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; vid.hidden = true; $("#bs") && ($("#bs").hidden = true); }; cleanup = () => { dead = true; stop(); };
   const set = (s, m) => { src = s; mir = m; stop(); $("#bd").disabled = $("#bg").disabled = false; draw(); thumbs(); }; (document.fonts?.ready || Promise.resolve()).then(() => { if (!dead) { draw(); thumbs(); } });
-  $("#bk").onclick = async () => { try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } }); if (dead) return stop(); vid.srcObject = stream; vid.hidden = false; $("#bs").hidden = false; } catch { toast("Kamera tidak bisa dipakai. Izinkan kamera, atau unggah foto."); } };
+  $("#bk").onclick = async () => { try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } }); if (dead) return stop(); vid.srcObject = stream; vid.hidden = false; $("#bs").hidden = false; $(".stage", body).scrollIntoView({ block: "center" }); vid.play().catch(() => {}); } catch (e) { toast(e?.name === "NotAllowedError" ? "Izin kamera ditolak. Ketuk ikon gembok di samping alamat, izinkan Kamera, lalu coba lagi." : e?.name === "NotReadableError" ? "Kamera sedang dipakai aplikasi lain. Tutup dulu aplikasinya." : "Kamera tidak ditemukan. Pakai Unggah foto ya."); } };
   $("#bs").onclick = () => { let n = 3; const b = $("#bn"); b.hidden = false; $("#bs").disabled = true; const t = () => { if (dead || !stream) return; if (n) { b.textContent = n--; blip(880); return setTimeout(t, 800); } b.hidden = true; $("#bs").disabled = false; const c = document.createElement("canvas"); c.width = vid.videoWidth; c.height = vid.videoHeight; c.getContext("2d").drawImage(vid, 0, 0); blip(1200, 0.08, 0.1); set(c, true); }; t(); };
   $("#bu").onchange = (e) => { const f = e.target.files[0]; if (!f) return; const i = new Image(); i.onload = () => set(i, false); i.onerror = () => toast("Foto tidak bisa dibaca."); i.src = URL.createObjectURL(f); };
   const press = (sel, fn) => $$(sel, body).forEach((b) => (b.onclick = () => { fn(b); draw(); })); press(".frames button", (b) => { B.id = b.dataset.f; $$(".frames button", body).forEach((x) => x.setAttribute("aria-pressed", x === b)); });
@@ -505,7 +534,7 @@ function setupView() {
   <div class="box"><h3>🤵 Mempelai pria</h3><div class="two st"><div>${F("groomNick", "Nama panggilan", 16, "required")}</div><div>${F("groomFull", "Nama lengkap", 48, "required")}</div></div>${F("groomParents", "Putra dari", 120)}${F("groomIg", "Instagram")}<label>Baju</label>${pick("groomStyle", GROOM, "pria")}<label>Foto</label><div class="ph" data-ph="groomPhoto"></div></div>
   <div class="box"><h3>🗓️ Acara</h3><div class="two st"><div>${F("eventDate", "Tanggal", 10, 'type="date" required')}</div><div>${F("akadTime", "Jam akad", 5, 'type="time" required')}</div><div>${F("akadEnd", "Akad selesai", 24)}</div><div>${F("resepsiTime", "Jam resepsi", 32)}</div></div>${F("venueName", "Nama tempat", 70, "required")}${A("address", "Alamat", 180)}${F("mapsUrl", "Link Google Maps (boleh kosong)", 400)}</div>
   <div class="box"><h3>🖼️ Galeri dan cerita</h3><div class="ph" data-ph="prewedPhotos"></div>${A("story", "Cerita singkat", 400)}${A("quote", "Kutipan atau doa", 320)}</div>
-  <div class="box"><h3>🎙️ Sambutan suara</h3><label for="f_voiceFrom">Suara dari</label><select id="f_voiceFrom" data-k="voiceFrom">${[["bride", "Mempelai wanita"], ["groom", "Mempelai pria"], ["both", "Berdua"]].map(([v, l]) => `<option value="${v}" ${d.voiceFrom === v ? "selected" : ""}>${l}</option>`).join("")}</select><div class="row"><button type="button" class="b" id="rec">⏺️ Rekam</button><label class="b file" style="margin:0">Pilih file<input type="file" id="vf" accept="audio/*"></label><button type="button" class="b" id="vd">Hapus suara</button></div><p class="note" id="vs">${d.voiceVer ? "Rekaman sudah ada." : "Belum ada rekaman. Maksimal 60 detik."}</p>${A("voiceText", "Teks yang muncul (samakan dengan ucapanmu)", 420)}</div>
+  <div class="box"><h3>🎙️ Sambutan suara</h3><label for="f_voiceFrom">Suara dari</label><select id="f_voiceFrom" data-k="voiceFrom">${[["bride", "Mempelai wanita"], ["groom", "Mempelai pria"], ["both", "Berdua"]].map(([v, l]) => `<option value="${v}" ${d.voiceFrom === v ? "selected" : ""}>${l}</option>`).join("")}</select><div class="row"><button type="button" class="b" id="rec">⏺️ Rekam</button><label class="b file" style="margin:0">Pilih file<input type="file" id="vf" accept="audio/*"></label><button type="button" class="b" id="vd">Hapus suara</button></div><audio id="va" controls preload="auto" style="width:100%;margin-top:10px" hidden></audio><p class="note" id="vs">${d.voiceVer ? "Rekaman sudah ada." : "Belum ada rekaman. Maksimal 60 detik."}</p>${A("voiceText", "Teks yang muncul (samakan dengan ucapanmu)", 420)}</div>
   <div class="box"><h3>🎵 Lagu latar</h3><label for="f_musicMode">Sumber lagu</label><select id="f_musicMode" data-k="musicMode">${[["none", "Tanpa lagu"], ["link", "Nama file atau link MP3"], ["file", "Unggah lagu"]].map(([v, l]) => `<option value="${v}" ${d.musicMode === v ? "selected" : ""}>${l}</option>`).join("")}</select><div data-m="link">${F("musicUrl", "Nama file atau link", 400, 'placeholder="lagu.mp3"')}<p class="note">Taruh lagu.mp3 di folder yang sama dengan index.html, lalu tulis lagu.mp3.</p></div><div data-m="file"><div class="row"><label class="b file" style="margin:0">Pilih lagu<input type="file" id="mf" accept="audio/*"></label></div><p class="note" id="ms">${d.musicVer ? "Lagu sudah ada." : "Maksimal 2,6 MB."}</p></div></div>
   <div class="box"><h3>🎁 Rekening atau e-wallet</h3>${[0, 1, 2].map((i) => { const a = d.giftAccounts[i] || {}; return `<div class="two st" data-gift><div><label for="gb${i}">Bank ${i + 1}</label><input id="gb${i}" maxlength="30" placeholder="BCA, GoPay" value="${esc(a.bank)}"></div><div><label for="gn${i}">Nomor</label><input id="gn${i}" maxlength="34" inputmode="numeric" value="${esc(a.no)}"></div></div><label for="ga${i}">Atas nama</label><input id="ga${i}" maxlength="48" value="${esc(a.name)}">`; }).join("")}</div>
   <div class="row"><button class="b p w">Simpan</button></div></form>`;
@@ -513,14 +542,22 @@ function setupView() {
   $$("[data-p]", body).forEach((g) => $$("button", g).forEach((b) => (b.onclick = () => { d[g.dataset.p] = b.dataset.v; $$("button", g).forEach((x) => x.setAttribute("aria-pressed", x === b)); })));
   const mm = $("#f_musicMode"), mode = () => $$("[data-m]", body).forEach((e) => (e.hidden = e.dataset.m !== mm.value)); mm.onchange = mode; mode();
   const audio = async (s, blob, out, ok) => { try { await s.put(blob); d.voiceVer = cfg.voiceVer; d.musicVer = cfg.musicVer; await s.load(); $(out).textContent = ok; } catch (e) { $(out).textContent = e.message; } };
-  $("#mf").onchange = (e) => e.target.files[0] && audio(song, e.target.files[0], "#ms", "Lagu siap. Jangan lupa Simpan."); $("#vf").onchange = (e) => { if (e.target.files[0]) { d.voiceDur = 0; audio(voice, e.target.files[0], "#vs", "Rekaman siap. Jangan lupa Simpan."); } }; $("#vd").onclick = () => { d.voiceVer = 0; $("#vs").textContent = "Suara akan dihapus setelah disimpan."; };
-  let mr = null; const stopRec = () => mr?.state === "recording" && mr.stop(); cleanup = stopRec;
+  $("#mf").onchange = (e) => e.target.files[0] && audio(song, e.target.files[0], "#ms", "Lagu siap. Jangan lupa Simpan."); $("#vf").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) saveVoice(f, 0); }; $("#vd").onclick = () => { d.voiceVer = 0; $("#va").hidden = true; $("#va").pause(); $("#vs").textContent = "Suara akan dihapus setelah disimpan."; };
+  // Suara dirapikan jadi MP3; kalau gagal, pakai berkas aslinya
+  const saveVoice = async (raw, sec) => {
+    const out = $("#vs"); let b = raw, dur = sec; busyVoice = true;
+    try { out.textContent = "Merapikan suara…"; const s = await Suara.rapikan(raw, (p) => { out.textContent = `Merapikan suara… ${Math.round(p * 100)}%`; }); b = s.blob; dur = s.dur; }
+    catch (e) { if (e.message === "hening") { busyVoice = false; out.textContent = "Suaranya tidak terdengar. Dekatkan mikrofon, lalu rekam lagi."; return; } }
+    d.voiceDur = Math.round(dur); await audio(voice, b, "#vs", `Rekaman siap (${Math.round(dur) || "?"} detik). Dengarkan dulu, lalu Simpan.`); busyVoice = false; demo();
+  };
+  let busyVoice = false; const demo = async () => { const u = await voice.load().catch(() => ""), a = $("#va"); if (a) { a.hidden = !u || !d.voiceVer; if (u) a.src = u; } }; demo();
+  let mr = null; const stopRec = () => mr?.state === "recording" && mr.stop(); cleanup = () => { stopRec(); $("#va")?.pause(); };
   $("#rec").onclick = async () => {
     if (mr) return stopRec(); const out = $("#vs"), btn = $("#rec"); if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return (out.textContent = "Browser ini tidak bisa merekam. Rekam di HP, lalu pakai Pilih file.");
-    try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }), type = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find((t) => MediaRecorder.isTypeSupported(t)), parts = [], t0 = Date.now(); mr = new MediaRecorder(st, type ? { mimeType: type, audioBitsPerSecond: 64000 } : {});
-      const iv = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); out.textContent = `Merekam… ${s} detik`; if (s >= 60) stopRec(); }, 250); btn.textContent = "⏹️ Selesai"; mr.ondataavailable = (e) => e.data.size && parts.push(e.data); mr.onstop = () => { clearInterval(iv); st.getTracks().forEach((t) => t.stop()); const m = mr.mimeType || type || "audio/mp4"; mr = null; btn.textContent = "⏺️ Rekam ulang"; d.voiceDur = Math.round((Date.now() - t0) / 1000); audio(voice, new Blob(parts, { type: m }), "#vs", "Rekaman siap. Jangan lupa Simpan."); }; songEl.pause(); mr.start(); } catch { mr = null; out.textContent = "Mikrofon tidak bisa dipakai. Izinkan mikrofon, atau pakai Pilih file."; }
+    try { const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }), type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t)), parts = [], t0 = Date.now(); mr = new MediaRecorder(st, type ? { mimeType: type, audioBitsPerSecond: 128000 } : {});
+      const iv = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); out.textContent = `Merekam… ${s} detik`; if (s >= 60) stopRec(); }, 250); btn.textContent = "⏹️ Selesai"; mr.ondataavailable = (e) => e.data.size && parts.push(e.data); mr.onstop = () => { clearInterval(iv); st.getTracks().forEach((t) => t.stop()); const m = mr.mimeType || type || "audio/mp4"; mr = null; btn.textContent = "⏺️ Rekam ulang"; saveVoice(new Blob(parts, { type: m }), (Date.now() - t0) / 1000); }; songEl.pause(); mr.start(); } catch { mr = null; out.textContent = "Mikrofon tidak bisa dipakai. Izinkan mikrofon, atau pakai Pilih file."; }
   };
-  $("#sf").onsubmit = (e) => { e.preventDefault(); if (mr) return toast("Selesaikan rekaman dulu."); $$("[data-k]", body).forEach((i) => (d[i.dataset.k] = i.value.trim())); d.giftAccounts = [0, 1, 2].map((i) => ({ bank: $(`#gb${i}`).value.trim(), no: $(`#gn${i}`).value.trim(), name: $(`#ga${i}`).value.trim() })); const half = d.giftAccounts.some((a) => (a.bank || a.no || a.name) && !(a.bank && a.no && a.name)); if (half) return toast("Lengkapi bank, nomor, dan nama pemilik rekening."); d.giftAccounts = d.giftAccounts.filter((a) => a.no); const was = musicOn; Object.assign(cfg, d); save(); if (was) setMusic(true, true); close(); toast(online ? "Tersimpan. Tekan Publikasikan supaya tamu melihatnya." : "Tersimpan di perangkat ini."); };
+  $("#sf").onsubmit = (e) => { e.preventDefault(); if (mr) return toast("Selesaikan rekaman dulu."); if (busyVoice) return toast("Tunggu sebentar, suara sedang dirapikan."); $$("[data-k]", body).forEach((i) => (d[i.dataset.k] = i.value.trim())); d.giftAccounts = [0, 1, 2].map((i) => ({ bank: $(`#gb${i}`).value.trim(), no: $(`#gn${i}`).value.trim(), name: $(`#ga${i}`).value.trim() })); const half = d.giftAccounts.some((a) => (a.bank || a.no || a.name) && !(a.bank && a.no && a.name)); if (half) return toast("Lengkapi bank, nomor, dan nama pemilik rekening."); d.giftAccounts = d.giftAccounts.filter((a) => a.no); const was = musicOn; Object.assign(cfg, d); save(); if (was) setMusic(true, true); close(); toast(online ? "Tersimpan. Tekan Publikasikan supaya tamu melihatnya." : "Tersimpan di perangkat ini."); };
 }
 $("#pub").onsubmit = async (e) => {
   e.preventDefault(); const p = $("#pub input").value, b = $("#pub button"); b.disabled = true; b.textContent = "Mengirim…";
@@ -535,7 +572,7 @@ async function crowd() {
   const a = await api("u_guests?select=id,name,char_id,greeting,x,y&order=joined_at.desc&limit=14"), seen = new Set();
   a.forEach((u) => { if (u.id === me.uid || !GUESTS.some((c) => c.id === u.char_id)) return; seen.add(u.id); let o = others.get(u.id); if (!o) { o = new Actor(u.char_id, u.x, u.y, { real: true, speed: 80, dir: u.x > 700 ? -1 : 1 }); others.set(u.id, o); } Object.assign(o, { name: u.name, greet: u.greeting, id: u.char_id }); if (Math.hypot(o.x - u.x, o.y - u.y) > 12 && !o.path.length) o.go(u.x, u.y); }); [...others.keys()].forEach((k) => seen.has(k) || others.delete(k));
 }
-let beat = 0; if (online) { pull().catch(() => {}); crowd().catch(() => {}); setInterval(() => { if (document.hidden) return; crowd().catch(() => {}); if (++beat % 4 === 0) pull().catch(() => {}); if (playing && Math.hypot(me.x - me.px, me.y - me.py) > 8) presence(); }, 20000); if (dirty) setDirty(true); }
+let beat = 0; if (online) { firstPull(); crowd().catch(() => {}); setInterval(() => { if (document.hidden) return; crowd().catch(() => {}); if (++beat % 4 === 0) pull().catch(() => {}); if (playing && Math.hypot(me.x - me.px, me.y - me.py) > 8) presence(); }, 20000); if (dirty) setDirty(true); }
 
 sync(); requestAnimationFrame(frame);
 if (query.has("uji")) window.__uji = { me, cam, free, route, cfg, NPCS, open, endIntro, set zoom(v) { zoom = v; } };

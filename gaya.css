@@ -123,8 +123,8 @@ button{cursor:pointer}
 .file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .note{font-size:.86rem;color:var(--mut);margin-top:6px}
 .stage{position:relative;width:min(330px,100%);aspect-ratio:4/5;margin:0 auto;border-radius:16px;overflow:hidden;background:#3a2024;border:4px solid var(--gold)}
-.stage video,.stage canvas{width:100%;height:100%;object-fit:cover;display:block}.stage video{transform:scaleX(-1)}
-.stage b{position:absolute;inset:0;display:grid;place-items:center;font-size:6rem;color:#fff;text-shadow:0 4px 20px #000}
+.stage video,.stage canvas{width:100%;height:100%;object-fit:cover;display:block}.stage video{position:absolute;inset:0;z-index:1;transform:scaleX(-1);background:#3a2024}
+.stage b{z-index:2;position:absolute;inset:0;display:grid;place-items:center;font-size:6rem;color:#fff;text-shadow:0 4px 20px #000}
 .frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px}
 .frames button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:4px;font-size:.76rem;font-weight:700;line-height:1.2}
 .frames button[aria-pressed=true]{border-color:var(--red);background:#fdeaea}.frames canvas{width:100%;display:block;border-radius:7px;margin-bottom:3px}
@@ -137,3 +137,7 @@ button{cursor:pointer}
 @media(max-width:560px){#dock{align-self:stretch}#dock button{min-width:66px;padding:4px 6px}.zoom{display:none}.two.st{grid-template-columns:1fr}.card{padding:16px 14px}}
 @media(min-width:900px) and (min-height:560px){.scene{height:60vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* bar publikasi tidak menutupi tombol */
+.adabar #cover .panel{padding-bottom:180px}
+.popup #pub{display:none!important}

@@ -54,7 +54,7 @@ window.Booth = (() => {
     f.shots.forEach(([x, y, w, h, r = 0, fl]) => {
       c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(r); c.beginPath(); c.rect(-w / 2, -h / 2, w, h); c.clip();
       if (src) { c.filter = fl || FILTER[o.filter] || "none"; cover(c, src, -w / 2, -h / 2, w, h, o.mirror); }
-      else { const g = c.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, "#ffe3d3"); g.addColorStop(1, "#f0a9a0"); c.fillStyle = g; c.fillRect(-w / 2, -h / 2, w, h); const k = Math.min(w, h) / 420; [[-70, "#3b2a2a"], [70, "#fffaf2"]].forEach(([dx, col]) => { dot(c, dx * k, 210 * k, 92 * k, 150 * k, col); dot(c, dx * k, 0, 48 * k, 56 * k, "#f0c39c"); dot(c, dx * k, -30 * k, 52 * k, 36 * k, "#2f1d18"); }); }
+      else { const g = c.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, "#ffe3d3"); g.addColorStop(1, "#f0a9a0"); c.fillStyle = g; c.fillRect(-w / 2, -h / 2, w, h); const k = Math.min(w, h) / 420; [[-70, "#3b2a2a"], [70, "#fffaf2"]].forEach(([dx, col]) => { dot(c, dx * k, 210 * k, 92 * k, 150 * k, col); dot(c, dx * k, -12 * k, 58 * k, 62 * k, "#2f1d18"); dot(c, dx * k, 8 * k, 45 * k, 50 * k, "#f0c39c"); [-16, 16].forEach((e) => dot(c, (dx + e) * k, 6 * k, 4 * k, 5 * k, "#2f1d18")); c.strokeStyle = "#a8432f"; c.lineWidth = 4 * k; c.lineCap = "round"; c.beginPath(); c.arc(dx * k, 20 * k, 13 * k, 0.35, 2.8); c.stroke(); }); }
       c.restore();
     });
     c.save(); f.top(c, o); c.restore();
