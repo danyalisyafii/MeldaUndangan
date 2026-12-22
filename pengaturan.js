@@ -5,8 +5,8 @@
 // 1) Supabase (Settings > API Keys). Kosongkan untuk mode lokal.
 //    anonKey diisi Publishable key (sb_publishable_...), JANGAN Secret key.
 window.SUPABASE = {
-  url: "",
-  anonKey: "",
+  url: "https://ghezndgkbhddapkpnkak.supabase.co",
+  anonKey: "sb_publishable_rhZYL1tWAWo7mq7wUQB0kw_H5IPR8hc",
 };
 
 // 2) Data awal undangan. Lebih mudah diisi lewat menu "Atur undangan"
