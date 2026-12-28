@@ -41,7 +41,7 @@ const SB = (INV ? window.SUPABASE_HUB : window.SUPABASE) || {}, online = Boolean
 document.body.classList.toggle("guest", !owner);
 async function api(path, body) {
   const r = await fetch(SB.url.trim().replace(/\/+$/, "") + "/rest/v1/" + path, { method: body ? "POST" : "GET", headers: { apikey: SB.anonKey.trim(), ...(SB.anonKey.trim().startsWith("eyJ") ? { Authorization: `Bearer ${SB.anonKey.trim()}` } : {}), "Content-Type": "application/json", ...(body && !path.startsWith("rpc") ? { Prefer: "return=minimal" } : {}) }, body: body ? JSON.stringify(body) : undefined, ...(body || !AbortSignal.timeout ? {} : { signal: AbortSignal.timeout(15000) }) });
-  if (!r.ok) throw new Error(`Supabase ${r.status}`);
+  if (!r.ok) throw new Error(`Supabase ${r.status} ${INV ? await r.text().catch(() => "") : ""}`);
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
 // Semua baca-tulis lewat sini: undangan per acara memakai fungsi inv_* di Supabase Hub, undangan contoh memakai tabel u_*.
@@ -591,7 +591,7 @@ function setupView() {
 }
 $("#pub").onsubmit = async (e) => {
   e.preventDefault(); const p = $("#pub input")?.value, b = $("#pub button"); b.disabled = true; b.textContent = "Mengirim…";
-  try { const ok = (await song.push(p)) && (await voice.push(p)) && (await net.save("utama", p, Object.fromEntries(Object.keys(DEF).map((k) => [k, cfg[k]])))); if (ok) { setDirty(false); toast("Terkirim. Semua tamu melihat versi ini."); } else if (INV) toast("Kunci tidak berlaku. Buka lagi lewat tab Tamu di Melda Hub."); else { $("#pub input").value = ""; toast("Kata sandi salah."); } } catch { toast("Gagal mengirim. Cek internet dan pengaturan Supabase."); } b.disabled = false; b.textContent = "Publikasikan";
+  try { const ok = (await song.push(p)) && (await voice.push(p)) && (await net.save("utama", p, Object.fromEntries(Object.keys(DEF).map((k) => [k, cfg[k]])))); if (ok) { setDirty(false); toast("Terkirim. Semua tamu melihat versi ini."); } else if (INV) toast("Kunci tidak berlaku. Buka lagi lewat tab Tamu di Melda Hub."); else { $("#pub input").value = ""; toast("Kata sandi salah."); } } catch (x) { toast(x?.message?.includes("Tanggal acara") ? "Tanggal acaranya sudah lewat lebih dari 30 hari. Periksa lagi tanggalnya." : "Gagal mengirim. Cek internet dan pengaturan Supabase."); } b.disabled = false; b.textContent = "Publikasikan";
 };
 
 // ===================== TAMU LAIN (24 jam) =====================
