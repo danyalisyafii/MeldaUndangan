@@ -9,6 +9,13 @@ window.SUPABASE = {
   anonKey: "sb_publishable_rhZYL1tWAWo7mq7wUQB0kw_H5IPR8hc",
 };
 
+// Undangan per acara (undangan.meldasolutions.com/nama-pasangan) disimpan di Supabase Melda Hub.
+// Butuh schema_v15_undangan.sql dari repo hub-melda. Tetap Publishable key, JANGAN Secret key.
+window.SUPABASE_HUB = {
+  url: "https://hfdouilkoeyzomuzjwaa.supabase.co",
+  anonKey: "sb_publishable_37uVSbnxfi077ChhjttbpA_z9RVXZeQ",
+};
+
 // 2) Data awal undangan. Lebih mudah diisi lewat menu "Atur undangan"
 //    di dalam undangan, tapi boleh juga ditulis langsung di sini.
 window.DATA_AWAL = {
