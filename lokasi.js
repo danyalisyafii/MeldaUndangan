@@ -113,11 +113,65 @@ const LOKASI = {
       { j: "uap", x: 1255, y: 398 }, { j: "uap", x: 1290, y: 420 },
     ],
   },
+  gunung: {
+    nama: "Kaki Gunung",
+    walk: [
+      [[140,228],[500,228],[535,244],[105,244]], [[262,240],[384,240],[396,304],[246,304]],
+      [[246,300],[398,300],[410,320],[470,345],[500,355],[532,385],[532,400],[450,420],[430,395],[405,370],[330,350],[262,330]],
+      [[110,286],[246,290],[262,330],[330,350],[400,368],[380,374],[200,370],[140,345]], [[398,295],[540,285],[600,262],[622,272],[590,300],[530,322],[470,336],[410,322]],
+      [[450,416],[532,390],[620,405],[700,384],[718,368],[776,368],[728,402],[730,420],[790,438],[760,454],[715,458],[712,485],[680,508],[600,535],[480,570],[380,588],[330,618],[338,650],[380,682],[440,702],[560,708],[700,718],[790,733],[870,762],[930,805],[975,844],[770,844],[740,815],[700,790],[620,775],[500,765],[370,750],[285,730],[272,692],[235,670],[212,640],[230,610],[290,575],[380,545],[520,520],[600,502],[640,475],[620,450],[560,437]],
+      [[740,456],[792,436],[830,460],[848,492],[790,516],[768,505]],
+      [[780,512],[848,488],[900,498],[984,504],[990,530],[1010,550],[1130,574],[1275,565],[1295,588],[1250,604],[1100,602],[1000,582],[950,562],[900,545],[830,530]],
+      [[770,522],[830,526],[950,560],[1100,600],[1250,602],[1240,640],[1130,690],[1050,720],[960,800],[930,805],[870,762],[790,733],[700,718],[560,706],[460,697],[450,655],[560,632],[700,562]],
+      [[60,642],[200,606],[262,574],[330,556],[392,534],[402,470],[480,442],[560,437],[620,450],[640,475],[600,502],[520,522],[380,547],[290,577],[230,612],[214,642],[130,652],[60,662]],
+      [[285,732],[500,766],[700,792],[768,844],[300,844],[290,772]], [[728,404],[776,370],[835,374],[888,372],[900,362],[904,374],[872,404],[806,428],[730,422]],
+      [[1270,566],[1310,560],[1350,553],[1410,551],[1456,564],[1500,547],[1500,568],[1456,580],[1400,570],[1340,574],[1296,590]],
+    ],
+    block: [[682,657,70,22],[850,598,70,22],[851,692,70,22],[1018,648,70,22],[856,380,22,8],[786,815,26,6],[894,815,26,6],[520,690,32,7],[1180,664,34,9]],
+    blockP: [[[96,698],[175,688],[278,698],[276,748],[215,770],[104,738]]],
+    occ: [
+      { b: 662, p: [[607,592],[621,591],[626,622],[636,612],[636,581],[658,578],[660,599],[668,586],[692,586],[703,600],[705,580],[728,580],[728,604],[740,612],[743,592],[754,594],[752,650],[738,655],[738,678],[720,676],[702,664],[660,664],[658,677],[625,672],[623,652],[611,652]] },
+      { b: 603, p: [[775,533],[789,532],[794,563],[804,553],[804,522],[826,519],[828,540],[836,527],[860,527],[871,541],[873,521],[896,521],[896,545],[908,553],[911,533],[922,535],[920,591],[906,596],[906,619],[888,617],[870,605],[828,605],[826,618],[793,613],[791,593],[779,593]] },
+      { b: 697, p: [[776,627],[790,626],[795,657],[805,647],[805,616],[827,613],[829,634],[837,621],[861,621],[872,635],[874,615],[897,615],[897,639],[909,647],[912,627],[923,629],[921,685],[907,690],[907,713],[889,711],[871,699],[829,699],[827,712],[794,707],[792,687],[780,687]] },
+      { b: 653, p: [[943,583],[957,582],[962,613],[972,603],[972,572],[994,569],[996,590],[1004,577],[1028,577],[1039,591],[1041,571],[1064,571],[1064,595],[1076,603],[1079,583],[1090,585],[1088,641],[1074,646],[1074,669],[1056,667],[1038,655],[996,655],[994,668],[961,663],[959,643],[947,643]] },
+      { b: 383, p: [[835,287],[848,278],[873,280],[874,312],[860,318],[878,380],[872,381],[858,338],[857,387],[853,387],[851,338],[835,382],[830,380],[846,318],[833,312]] },
+      { b: 592, p: [[1290,540],[1300,535],[1301,543],[1344,530],[1345,522],[1355,522],[1356,528],[1395,528],[1396,520],[1407,520],[1408,531],[1445,540],[1446,530],[1457,530],[1460,580],[1447,582],[1400,570],[1350,574],[1310,590],[1290,585]] },
+      { b: 745, p: [[98,670],[115,665],[117,648],[143,640],[143,622],[165,615],[190,622],[215,632],[225,645],[232,655],[255,665],[255,680],[278,688],[272,748],[262,748],[258,735],[220,735],[220,768],[208,768],[207,730],[160,730],[118,690],[117,735],[106,735],[105,692]] },
+    ],
+    tegak: [{ g: "kuda", x: 520, y: 692, w: 82, a: 0.5 }, { g: "apiunggun", x: 1180, y: 668, w: 68, a: 2, sinar: 0.2 }],
+    spots: { mempelai: [320,122,322,318], jadwal: [572,370,566,424], lokasi: [1376,490,1366,562], galeri: [216,424,330,562], photobooth: [765,188,800,398], hadiah: [184,602,300,722], rsvp: [840,622,764,764] },
+    easel: [[328,440,372,436,333,495],[260,453,301,446,267,506],[193,468,233,460,205,525],[130,490,170,480,143,548],[68,518,107,505,80,580]],
+    npc: [[600,520],[1060,590],[800,415],[330,562],[960,720]],
+    roam: [[330,562],[480,545],[620,520],[665,470],[566,424],[750,400],[800,415],[900,515],[1060,590],[1200,588],[720,695],[600,735],[400,722],[260,650],[1110,650],[330,330],[500,310],[1366,562],[570,665],[960,720]],
+    flies: [[430,455],[600,300],[120,400],[1230,625],[470,790],[1010,700]],
+    datang: [868,838], masuk: [560,742],
+    mempelai: [[297,240],[343,242]], papan: [320,258],
+    pelaminan: { x: 320, y: 226, w: 326 }, gapura: { x: 840, y: 816, w: 236 },
+    sampul: [25,20,590,327.5],
+    sentuh: [[995,440,1265,555, "🍰 Hidangan hangat di udara sejuk, silakan!", [1100,585]], [1145,600,1215,670, "🔥 Hangatnya api unggun", [1120,650]], [480,620,565,695, "🐴 Kudanya jinak, boleh disapa", [600,700]], [1190,140,1290,270, "🏞️ Segarnya air terjun pegunungan"]],
+    gerak: [
+      { j: "hanyut", g: "awan", w: 92, a: [420,34], b: [1130,30], t: 95, f: 20, p: [[470,0],[1120,0],[1050,66],[1000,92],[860,120],[720,130],[560,96],[500,50]] }, { j: "hanyut", g: "awan", w: 64, a: [420,62], b: [1130,56], t: 130, f: 95, p: [[470,0],[1120,0],[1050,66],[1000,92],[860,120],[720,130],[560,96],[500,50]] },
+      { j: "gondola", g: "gondola", w: 27, a: [650,212], b: [1108,20], t: 46 },
+      { j: "melayang", g: "balonudara", w: 50, x: 640, y: 84, rx: 58, ry: 12, f: 0 }, { j: "melayang", g: "balonudara", w: 30, x: 940, y: 60, rx: 44, ry: 9, f: 2.6 },
+      ...[[-14,-6,122,222],[92,-6,116,166],[178,-6,82,158],[1040,36,54,132],[1076,2,76,168],[1130,-6,96,142],[1330,-6,120,222],[1398,134,112,256]].map(([x, y, w, h]) => ({ j: "ayun", x, y, w, h, a: 2.3 })),
+      { j: "air", p: [[1215,146],[1262,120],[1330,102],[1365,104],[1300,124],[1275,150]], alur: [[1350,104],[1290,120],[1240,146]], l: 7 },
+      { j: "air", p: [[1070,288],[1105,264],[1185,250],[1262,258],[1255,272],[1225,292],[1245,305],[1240,340],[1290,360],[1285,385],[1340,405],[1375,430],[1420,470],[1415,500],[1340,520],[1300,505],[1345,480],[1305,430],[1265,395],[1250,370],[1195,305],[1175,275],[1135,273],[1128,285]], alur: [[1110,275],[1200,282],[1252,352],[1330,420],[1385,480],[1365,522]], l: 13 },
+      { j: "air", v: 5, p: [[1212,150],[1240,147],[1275,150],[1268,205],[1266,250],[1200,252],[1204,205]], alur: [[1240,146],[1236,200],[1233,256]], l: 28 },
+      { j: "air", p: [[1325,590],[1360,576],[1410,580],[1435,625],[1425,650],[1405,690],[1370,700],[1350,730],[1290,745],[1280,800],[1240,844],[1015,844],[1100,805],[1150,762],[1200,752],[1218,715],[1300,675],[1345,640]], alur: [[1382,582],[1390,650],[1290,720],[1220,790],[1080,850]], l: 24 },
+      ...[[1206,256],[1222,260],[1240,258],[1258,254]].map(([x, y]) => ({ j: "uap", x, y })),
+      { j: "uap", x: 1152, y: 276 }, { j: "uap", x: 1158, y: 268 }, { j: "uap", x: 1180, y: 624 },
+      { j: "lilin", r: 34, p: [[1180,634]] },
+      { j: "ayam", g: "domba", w: 27, m: 0.1, a: [950,262], b: [1000,258] }, { j: "ayam", g: "domba", w: 23, m: 0.1, a: [900,240], b: [868,248] }, { j: "ayam", g: "domba", w: 56, m: 0.1, a: [430,822], b: [540,828] },
+      { j: "terbang", g: ["elang", "elang"], w: 54, y: 96, t: 29, f: 4 },
+      ...[[400,640,0],[90,790,1.4],[1390,770,2.3],[760,480,3.1]].map(([x, y, f]) => ({ j: "kupu", g: "kupu", w: 17, x, y, f })),
+      { j: "sinar", x: 470, y: -40 },
+    ],
+  },
 };
 
 const K = 1400 / 1500, TAU = Math.PI * 2, sk = (v) => (Array.isArray(v) ? v.map(sk) : typeof v === "number" ? v * K : v);
 // Ubah satu tempat ke ukuran dunia. Kunci yang bukan jarak (waktu, jenis, jumlah) dibiarkan.
-const TETAP = new Set(["t", "f", "n", "j", "g", "balik", "nama", "dalam", "besar", "miring", "sinar"]);
+const TETAP = new Set(["t", "f", "n", "j", "g", "balik", "nama", "dalam", "besar", "miring", "sinar", "v", "m"]);
 const ubah = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, TETAP.has(k) ? v : k === "occ" || k === "gerak" || k === "tegak" ? v.map(ubah) : v && typeof v === "object" && !Array.isArray(v) ? ubah(v) : sk(v)]));
 const jadi = {}, ambil = (id) => (jadi[id] ||= ubah(LOKASI[id]));
 
@@ -160,7 +214,7 @@ function mesin(e) {
     air(o, T, _, hemat) {
       const b = (o.k ||= kotak(o.p)); if (!e.inView(b.x, b.y, b.w, b.h)) return; const c = o.c || simpan(o, potong({ ...b, p: o.p }, 0)), n = hemat ? 10 : 26, sh = c.height / n, dh = b.h / n; g.save(); jejak(o.p); g.clip();
       for (let k = 0; k < n; k++) g.drawImage(c, 0, k * sh, c.width, sh, b.x + 1.3 * Math.sin(T * 1.9 + k * 0.8), b.y + k * dh, b.w, dh + 0.35);
-      g.lineCap = "round"; for (let i = 0; i < 22; i++) { const z = Math.sin(i * 12.9) * 0.5 + 0.5, t = (T * (0.045 + z * 0.03) + i / 22) % 1, a = di(o.alur, t), s = (((i * 37) % 21) / 10 - 1) * o.l, x = a.x - a.dy * s, y = a.y + a.dx * s, l = 5 + z * 7; g.strokeStyle = `rgba(245,253,255,${0.6 * Math.sin(t * Math.PI)})`; g.lineWidth = 0.8 + z * 0.5; g.beginPath(); g.moveTo(x - a.dx * l, y - a.dy * l); g.quadraticCurveTo(x + a.dy * 1.6, y - a.dx * 1.6, x + a.dx * l, y + a.dy * l); g.stroke(); }
+      g.lineCap = "round"; for (let i = 0; i < 22; i++) { const z = Math.sin(i * 12.9) * 0.5 + 0.5, t = (T * (0.045 + z * 0.03) * (o.v || 1) + i / 22) % 1, a = di(o.alur, t), s = (((i * 37) % 21) / 10 - 1) * o.l, x = a.x - a.dy * s, y = a.y + a.dx * s, l = 5 + z * 7; g.strokeStyle = `rgba(245,253,255,${0.6 * Math.sin(t * Math.PI)})`; g.lineWidth = 0.8 + z * 0.5; g.beginPath(); g.moveTo(x - a.dx * l, y - a.dy * l); g.quadraticCurveTo(x + a.dy * 1.6, y - a.dx * 1.6, x + a.dx * l, y + a.dy * l); g.stroke(); }
       g.restore();
     },
     renang(o, T) {
@@ -168,8 +222,20 @@ function mesin(e) {
       for (let r = 0; r < 3; r++) { const p = (T * 0.45 + r / 3) % 1; g.strokeStyle = `rgba(255,255,255,${0.5 * (1 - p)})`; g.lineWidth = 0.9; g.beginPath(); g.ellipse(x - vx * 5 * p, y - 1, o.w * (0.35 + p * 0.35), 2.6 + p * 3.6, 0, 0, TAU); g.stroke(); }
       g.save(); g.translate(x, y + Math.sin(T * 1.9 + o.f) * 0.6); g.scale(u, 1); g.rotate(Math.sin(T * 1.9 + o.f + 1) * 0.02); g.drawImage(m, -o.w / 2, -h + 2, o.w, h); g.restore();
     },
+    // awan: hanyut dari a ke b, hanya terlihat di dalam p (langit)
+    hanyut(o, T) {
+      const m = gbr(o.g); if (!ready(m)) return; const k = ((T + o.f) / o.t) % 1, h = o.w * m.naturalHeight / m.naturalWidth; g.save(); jejak(o.p); g.clip(); g.globalAlpha = 0.85; g.drawImage(m, o.a[0] + (o.b[0] - o.a[0]) * k - o.w / 2, o.a[1] + (o.b[1] - o.a[1]) * k - h / 2, o.w, h); g.restore();
+    },
+    melayang(o, T) {
+      const m = gbr(o.g); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth; g.save(); g.translate(o.x + Math.sin(T * 0.07 + o.f) * o.rx, o.y + Math.sin(T * 0.31 + o.f) * o.ry); g.rotate(Math.sin(T * 0.5 + o.f) * 0.035); g.drawImage(m, -o.w / 2, -h / 2, o.w, h); g.restore();
+    },
+    // kabin bolak-balik di kabel dari a ke b, berhenti sebentar di ujungnya
+    gondola(o, T) {
+      const m = gbr(o.g), [x, y] = o.a, [X, Y] = o.b; g.strokeStyle = "rgba(60,60,70,.65)"; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); g.strokeStyle = "#6d4c33"; g.lineWidth = 2.6; g.beginPath(); for (const [u, v] of [o.a, o.b]) { g.moveTo(u, v - 3); g.lineTo(u, v + 24); g.moveTo(u - 5, v); g.lineTo(u + 5, v); } g.stroke(); if (!ready(m)) return;
+      const k = 0.5 - 0.44 * Math.cos(T / o.t * TAU), h = o.w * m.naturalHeight / m.naturalWidth; g.save(); g.translate(x + (X - x) * k, y + (Y - y) * k); g.rotate(Math.sin(T * 1.3) * 0.03); g.drawImage(m, -o.w / 2, -h * 0.15, o.w, h); g.restore();
+    },
     ayam(o, T, i) {
-      const m = gbr(o.g); if (!ready(m)) return; const P = 13, t = (T / P + i * 0.37) % 2, maju = t < 1, s = Math.min(1, (t % 1) / 0.45), jalan = (t % 1) < 0.45, k = maju ? s : 1 - s, x = o.a[0] + (o.b[0] - o.a[0]) * k, y = o.a[1] + (o.b[1] - o.a[1]) * k, ar = (maju ? 1 : -1) * Math.sign(o.b[0] - o.a[0]), h = o.w * m.naturalHeight / m.naturalWidth, matuk = jalan ? Math.sin(T * 13) * 0.05 : Math.max(0, Math.sin(T * 5.2)) * (Math.sin(T * 0.9 + i) > -0.2 ? 0.42 : 0);
+      const m = gbr(o.g); if (!ready(m)) return; const P = 13, t = (T / P + i * 0.37) % 2, maju = t < 1, s = Math.min(1, (t % 1) / 0.45), jalan = (t % 1) < 0.45, k = maju ? s : 1 - s, x = o.a[0] + (o.b[0] - o.a[0]) * k, y = o.a[1] + (o.b[1] - o.a[1]) * k, ar = (maju ? 1 : -1) * Math.sign(o.b[0] - o.a[0]), h = o.w * m.naturalHeight / m.naturalWidth, matuk = jalan ? Math.sin(T * 13) * (o.m ? 0.02 : 0.05) : o.m ? Math.max(0, Math.sin(T * 0.8 + i)) * o.m : Math.max(0, Math.sin(T * 5.2)) * (Math.sin(T * 0.9 + i) > -0.2 ? 0.42 : 0);
       g.fillStyle = "rgba(32,40,20,.22)"; g.beginPath(); g.ellipse(x, y, o.w * 0.4, 2.6, 0, 0, TAU); g.fill(); g.save(); g.translate(x, y - (jalan ? Math.abs(Math.sin(T * 13)) : 0)); g.scale(ar, 1); g.rotate(matuk); g.drawImage(m, -o.w / 2, -h + 1, o.w, h); g.restore();
     },
     umbul(o, T, i, hemat) {
@@ -181,6 +247,9 @@ function mesin(e) {
     terbang(o, T) {
       const p = ((T + o.f) / o.t) % 1, x = -60 + p * 1.7 * 1500, X = o.balik ? 1400 - x : x; if (x > 1460) return; const m = gbr(o.g[Math.sin(T * 7 + o.f * 3) > 0 ? 0 : 1]); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth;
       g.save(); g.translate(X, o.y + Math.sin(T * 0.9 + o.f) * 9 - Math.sin(T * 7 + o.f * 3) * 1.5); if (o.balik) g.scale(-1, 1); g.drawImage(m, -o.w / 2, -h / 2, o.w, h); g.restore();
+    },
+    kupu(o, T) {
+      const m = gbr(o.g); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth; g.save(); g.translate(o.x + Math.sin(T * 0.5 + o.f) * 40 + Math.sin(T * 1.6 + o.f) * 8, o.y + Math.cos(T * 0.7 + o.f) * 16 + Math.sin(T * 5 + o.f) * 1.6); g.rotate(Math.sin(T * 0.9 + o.f) * 0.3); g.scale(0.25 + 0.75 * Math.abs(Math.sin(T * 7 + o.f)), 1); g.drawImage(m, -o.w / 2, -h / 2, o.w, h); g.restore();
     },
     lampion(o, T) {
       const m = gbr(o.g); if (!ready(m)) return; const q = (t) => ({ x: o.a[0] + (o.b[0] - o.a[0]) * t, y: o.a[1] + (o.b[1] - o.a[1]) * t + o.turun * 4 * t * (1 - t) + Math.sin(T * 1.1) * 1.2 * Math.sin(t * Math.PI) }), h = o.w * m.naturalHeight / m.naturalWidth;
@@ -205,7 +274,7 @@ function mesin(e) {
       if (!e.inView(o.x, o.y, 600, 560)) return; g.save(); g.translate(o.x, o.y); for (let i = 0; i < 4; i++) { g.save(); g.globalAlpha = 0.13 + 0.05 * Math.sin(T * 0.5 + i * 1.9); g.rotate(0.52 + i * 0.17 + Math.sin(T * 0.12 + i) * 0.03); g.drawImage(c, 0, -42, 620, 84); g.restore(); } g.restore();
     },
   };
-  const jalan = (tabel) => (L, T, hemat, diam) => ready(e.map()) && L.gerak.forEach((o, i) => { if (tabel[o.j] && !(diam && !["umbul", "lampion", "lilin"].includes(o.j))) tabel[o.j](o, diam ? 0 : T, i, hemat); });
+  const jalan = (tabel) => (L, T, hemat, diam) => ready(e.map()) && L.gerak.forEach((o, i) => { if (tabel[o.j] && !(diam && !["umbul", "lampion", "lilin", "gondola", "melayang"].includes(o.j))) tabel[o.j](o, diam ? 0 : T, i, hemat); });
   // Dekor berdiri di atas gambar: selalu digambar, diurutkan bersama orang
   const dekor = (d, o) => { const m = img("dekor/" + d); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth; g.save(); g.transform(1, o.miring || 0, 0, 1, o.x, o.y); g.drawImage(m, -o.w / 2, -h, o.w, h); g.restore(); };
   // Benda berdiri di lantai, diurutkan bersama orang; a = kuat ayunan di ujung atas
