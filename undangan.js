@@ -591,7 +591,7 @@ function setupView() {
 }
 $("#pub").onsubmit = async (e) => {
   e.preventDefault(); const p = $("#pub input")?.value, b = $("#pub button"); b.disabled = true; b.textContent = "Mengirim…";
-  try { const ok = (await song.push(p)) && (await voice.push(p)) && (await net.save("utama", p, Object.fromEntries(Object.keys(DEF).map((k) => [k, cfg[k]])))); if (ok) { setDirty(false); toast("Terkirim. Semua tamu melihat versi ini."); } else if (INV) toast("Kunci tidak berlaku. Buka lagi lewat tab Undangan di Melda Hub."); else { $("#pub input").value = ""; toast("Kata sandi salah."); } } catch { toast("Gagal mengirim. Cek internet dan pengaturan Supabase."); } b.disabled = false; b.textContent = "Publikasikan";
+  try { const ok = (await song.push(p)) && (await voice.push(p)) && (await net.save("utama", p, Object.fromEntries(Object.keys(DEF).map((k) => [k, cfg[k]])))); if (ok) { setDirty(false); toast("Terkirim. Semua tamu melihat versi ini."); } else if (INV) toast("Kunci tidak berlaku. Buka lagi lewat tab Tamu di Melda Hub."); else { $("#pub input").value = ""; toast("Kata sandi salah."); } } catch { toast("Gagal mengirim. Cek internet dan pengaturan Supabase."); } b.disabled = false; b.textContent = "Publikasikan";
 };
 
 // ===================== TAMU LAIN (24 jam) =====================
