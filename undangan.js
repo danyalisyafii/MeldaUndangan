@@ -18,7 +18,7 @@ const KEY = (() => {
   try { if (h) { sessionStorage.setItem(n, h); history.replaceState(null, "", location.pathname + location.search); } return h || sessionStorage.getItem(n) || ""; } catch { return h || ""; }
 })();
 if (INV) for (const k of Object.keys(window.DATA_AWAL)) if (!/Style$/.test(k)) window.DATA_AWAL[k] = "";      // undangan per acara mulai kosong
-const DEF = Object.assign({ groomPhoto: "", bridePhoto: "", prewedPhotos: [], giftAccounts: [], musicMode: "none", musicVer: 0, voiceFrom: "bride", voiceVer: 0, voiceDur: 0 }, window.DATA_AWAL);
+const DEF = Object.assign({ groomPhoto: "", bridePhoto: "", prewedPhotos: [], giftAccounts: [], musicMode: "none", musicVer: 0, voiceFrom: "bride", voiceVer: 0, voiceDur: 0, latar: "taman", dekor: "jawa" }, window.DATA_AWAL);
 if (DEF.musicUrl) DEF.musicMode = "link";
 const CKEY = INV ? "undangan_acara_" + INV : "undangan_v7", OLD = INV ? null : store.get("undangan_iso_config_v3", null);
 const cfg = { ...DEF };
@@ -153,12 +153,11 @@ function shadowOf(id) {           // siluet untuk bayangan
 
 // ===================== PETA =====================
 const W = 1400, H = 787.5, small = Math.min(innerWidth, innerHeight) < 700;
-const mapImg = img(small ? "peta-hp" : "peta");
+let mapImg = null, V = null;      // V: tempat selain taman (lokasi.js)
 const OCC = [{"n":"air","x":585.84,"y":335.64,"w":231.05,"h":203.71,"b":505},{"n":"lampuL","x":269.34,"y":239.94,"w":55.37,"h":136.72,"b":358},{"n":"lampuR","x":1072.56,"y":239.94,"w":55.37,"h":136.72,"b":358},{"n":"lampu3","x":523.63,"y":583.79,"w":58.11,"h":164.06,"b":729},{"n":"lampu4","x":817.58,"y":583.79,"w":58.11,"h":164.06,"b":729},{"n":"pot1","x":472.36,"y":442.97,"w":66.99,"h":82.03,"b":507},{"n":"pot2","x":576.95,"y":504.49,"w":66.99,"h":84.08,"b":570},{"n":"pot3","x":757.42,"y":504.49,"w":66.31,"h":84.08,"b":570},{"n":"pot4","x":857.91,"y":442.97,"w":65.62,"h":82.03,"b":506},{"n":"top1","x":553.71,"y":563.96,"w":71.78,"h":117.58,"b":662},{"n":"top2","x":775.88,"y":563.96,"w":71.78,"h":117.58,"b":662},{"n":"potL","x":307.62,"y":359.57,"w":66.31,"h":88.18,"b":430},{"n":"potR","x":1023.34,"y":361.62,"w":64.26,"h":88.87,"b":432},{"n":"kamera","x":1087.6,"y":165.43,"w":73.83,"h":110.06,"b":257},{"n":"meja1","x":887.99,"y":431.35,"w":157.91,"h":120.31,"b":520},{"n":"meja2","x":983.69,"y":481.93,"w":151.76,"h":119.63,"b":574},{"n":"meja3","x":817.58,"y":511.33,"w":153.12,"h":118.26,"b":598},{"n":"meja4","x":933.79,"y":558.5,"w":159.96,"h":123.05,"b":650},{"n":"meja5","x":1093.75,"y":533.89,"w":153.81,"h":115.53,"b":618},{"n":"kado","x":301.46,"y":378.71,"w":116.21,"h":127.83,"b":485},{"n":"tali","x":297.36,"y":485.35,"w":94.34,"h":114.16,"b":583},{"n":"gapura","x":593.36,"y":525.68,"w":238.57,"h":222.85,"b":722},{"n":"jembatan","x":235.84,"y":575.59,"w":151.76,"h":138.09,"b":706}];
-OCC.forEach((o) => { o.i = img(`d-${o.n}`); });
 const TREE = [{"n":"p1","x":0,"y":0,"w":193.0,"h":186.0},{"n":"p2","x":205,"y":0,"w":220.0,"h":128.0},{"n":"p3","x":138,"y":0,"w":104.0,"h":78.0},{"n":"p4","x":410,"y":0,"w":100.0,"h":72.0},{"n":"p5","x":979,"y":0,"w":212.0,"h":123.0},{"n":"p6","x":1220,"y":0,"w":180.0,"h":176.0},{"n":"p7","x":1290,"y":232,"w":110.0,"h":136.0},{"n":"p8","x":0,"y":248,"w":100.0,"h":144.0},{"n":"p9","x":0,"y":518,"w":108.0,"h":148.0},{"n":"c1","x":406,"y":68,"w":42.0,"h":108.0},{"n":"c2","x":484,"y":32,"w":52.0,"h":128.0},{"n":"c3","x":860,"y":30,"w":60.0,"h":124.0},{"n":"c4","x":951,"y":68,"w":42.0,"h":108.0},{"n":"s1","x":93,"y":726,"w":184.0,"h":61.0}];
-TREE.forEach((t, i) => { t.i = img(`t-${t.n}`); t.p = i * 1.7; t.a = t.n[0] === "c" ? 2.2 : t.n[0] === "s" ? 1.3 : t.n === "p9" ? 5 : 3.4; });
-const swanImg = [img("angsa1"), img("angsa2")], swans = [{ p: 0, w: 43.1, h: 34.9 }, { p: Math.PI, w: 44.1, h: 34.5 }];
+TREE.forEach((t, i) => { t.p = i * 1.7; t.a = t.n[0] === "c" ? 2.2 : t.n[0] === "s" ? 1.3 : t.n === "p9" ? 5 : 3.4; });
+const swanImg = [], swans = [{ p: 0, w: 43.1, h: 34.9 }, { p: Math.PI, w: 44.1, h: 34.5 }];
 // Area yang bisa dilewati
 const WALK = [
   [[240,222],[345,232],[338,262],[352,292],[312,300],[300,292],[232,300],[229,262],[190,236]],
@@ -177,12 +176,14 @@ const WALK = [
 ];
 const RING = [[700, 486, 172, 84]], BLOCK = [[700, 482, 106, 46], [507, 506, 17, 8], [610, 570, 16, 8], [790, 570, 16, 8], [890, 506, 17, 8], [1125, 250, 22, 12], [328, 582, 8, 5], [967, 505, 58, 26], [1058, 560, 56, 26], [892, 588, 58, 26], [1013, 638, 62, 26], [1169, 606, 58, 26], [297, 358, 6, 4], [812, 660, 22, 12], [604, 724, 24, 9], [797, 724, 24, 9]];
 const CELL = 5, NX = Math.ceil(W / CELL), NY = Math.ceil(H / CELL);
-const grid = (() => {
+let RUANG = { walk: WALK, ring: RING, block: BLOCK, blockP: [] };
+const mkGrid = () => {
   const c = document.createElement("canvas"); c.width = NX; c.height = NY; const x = c.getContext("2d", { willReadFrequently: true });
-  x.scale(1 / CELL, 1 / CELL); x.fillStyle = "#fff"; WALK.forEach((p) => { x.beginPath(); p.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.fill(); });
-  const el = (l) => l.forEach(([a, b, r, s]) => { x.beginPath(); x.ellipse(a, b, r, s, 0, 0, TAU); x.fill(); }); el(RING); x.fillStyle = "#000"; el(BLOCK);
+  x.scale(1 / CELL, 1 / CELL); const pl = (l) => l.forEach((p) => { x.beginPath(); p.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.fill(); }); x.fillStyle = "#fff"; pl(RUANG.walk);
+  const el = (l) => l.forEach(([a, b, r, s]) => { x.beginPath(); x.ellipse(a, b, r, s, 0, 0, TAU); x.fill(); }); el(RUANG.ring); x.fillStyle = "#000"; el(RUANG.block); pl(RUANG.blockP);
   const d = x.getImageData(0, 0, NX, NY).data, g = new Uint8Array(NX * NY); for (let i = 0; i < g.length; i++) g[i] = d[i * 4] > 110 && d[i * 4 + 3] > 110 ? 1 : 0; return g;
-})();
+};
+let grid = mkGrid();
 const free = (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); return i >= 0 && j >= 0 && i < NX && j < NY && grid[j * NX + i] === 1; };
 const clear = (a, b) => { const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3); for (let i = 1; i <= n; i++) if (!free(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n)) return false; return true; };
 function route(from, to) {
@@ -246,7 +247,7 @@ class Actor {
     } else this.still = 0;
     if (this.bubT > 0 && (this.bubT -= dt) <= 0) this.bub = "";
   }
-  get k() { return (0.9 + 0.2 * clamp((this.y - 200) / 540, 0, 1)) * 80 / BODY; }
+  get k() { return (0.9 + 0.2 * clamp((this.y - 200) / 540, 0, 1)) * 80 / BODY * (V?.besar || 1); }
 }
 const me = new Actor("batik", 700, 770, { speed: 104, me: true });
 const LINES = ["Selamat ya untuk mempelai! 🎉", "Dekorasinya cantik banget!", "Sudah foto di photobooth?", "Kue dan minumannya enak!", "Jangan lupa isi RSVP ya 💌"];
@@ -283,8 +284,9 @@ function bubble(a, h) {
 // Pohon bergoyang, angsa berenang, air mengalir
 const inView = (x, y, w, h) => { const a = vw / 2 / cam.s, b = vh / 2 / cam.s; return x < cam.x + a && x + w > cam.x - a && y < cam.y + b && y + h > cam.y - b; };
 function nature() {
+  if (V) return mesin.bawah(V, T, lowQ, calm);
   if (!calm) TREE.forEach((t) => {
-    if (!ready(t.i) || !inView(t.x - 6, t.y - 4, t.w + 12, t.h + 8)) return;
+    if (!t.i || !ready(t.i) || !inView(t.x - 6, t.y - 4, t.w + 12, t.h + 8)) return;
     const n = lowQ ? 8 : Math.max(8, Math.round(t.h / 7)), sh = t.i.naturalHeight / n, dh = t.h / n, gust = 0.65 + 0.35 * Math.sin(T * 0.31 + t.p * 0.3);
     for (let i = 0; i < n; i++) { const up = 1 - i / n, d = t.a * gust * (up * 0.75 + 0.25) * (Math.sin(T * 1.25 + t.p + i * 0.16) + 0.35 * Math.sin(T * 2.9 + t.p * 2 + i * 0.5)); g.drawImage(t.i, 0, i * sh, t.i.naturalWidth, sh, t.x + d, t.y + i * dh, t.w, dh + 0.35); }
   });
@@ -292,7 +294,7 @@ function nature() {
   // kilau air kolam
   g.lineCap = "round"; for (let i = 0; i < 9; i++) { const p = (T * 0.16 + i * 0.37) % 1, x = 345 + ((i * 47) % 78), y = 674 + ((i * 29) % 40); g.strokeStyle = `rgba(235,250,255,${0.5 * Math.sin(p * Math.PI)})`; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x - 6 + p * 5, y); g.quadraticCurveTo(x + p * 5, y - 1.5, x + 6 + p * 5, y); g.stroke(); }
   swans.map((w, i) => { const a = T * 0.2 + w.p; return { w, i, x: 391 + Math.cos(a) * 25 + Math.sin(T * 0.13 + w.p) * 3, y: 697 + Math.sin(a) * 9, vx: -Math.sin(a) }; }).sort((a, b) => a.y - b.y).forEach(({ w, i, x, y, vx }) => {
-    const turn = clamp(vx * 3.2, -1, 1), sx = Math.abs(turn) < 0.3 ? 0.3 * (turn < 0 ? -1 : 1) : turn, k = 0.92, bob = Math.sin(T * 1.8 + w.p) * 0.6, m = swanImg[i]; if (!ready(m)) return;
+    const turn = clamp(vx * 3.2, -1, 1), sx = Math.abs(turn) < 0.3 ? 0.3 * (turn < 0 ? -1 : 1) : turn, k = 0.92, bob = Math.sin(T * 1.8 + w.p) * 0.6, m = swanImg[i]; if (!m || !ready(m)) return;
     for (let r = 0; r < 3; r++) { const p = (T * 0.45 + r / 3) % 1; g.strokeStyle = `rgba(255,255,255,${0.55 * (1 - p)})`; g.lineWidth = 0.9; g.beginPath(); g.ellipse(x - vx * 5 * p, y - 1, 13 + p * 13, 3.4 + p * 4.4, 0, 0, TAU); g.stroke(); }
     g.save(); g.translate(x, y); g.scale(sx * k, k); g.globalAlpha = 0.2; g.save(); g.scale(1, -0.55); g.drawImage(m, -w.w / 2, -w.h + 3, w.w, w.h); g.restore(); g.globalAlpha = 1; g.translate(0, bob); g.rotate(Math.sin(T * 1.8 + w.p + 1) * 0.018); g.drawImage(m, -w.w / 2, -w.h + 4, w.w, w.h); g.restore();
   });
@@ -301,13 +303,13 @@ function nature() {
 const EASEL = [[290, 136.5, 317.5, 140, 285.5, 177], [141, 163, 166, 154.5, 149, 203.5], [207, 150.5, 243.5, 143.5, 210, 176], [341, 157.5, 358, 162, 335, 190.5], [108, 195.5, 128, 186, 117.5, 236]];
 const pics = new Map(), pic = (s) => { if (!pics.has(s)) { const i = new Image(); i.src = s; pics.set(s, i); } return pics.get(s); };
 function easels() {
-  if (!inView(100, 130, 270, 110)) return;
   [cfg.bridePhoto, cfg.groomPhoto, ...cfg.prewedPhotos].filter(Boolean).slice(0, 5).forEach((s, i) => {
     const m = pic(s); if (!ready(m)) return; const [x, y, x1, y1, x2, y2] = EASEL[i], r = Math.hypot(x1 - x, y1 - y) / Math.hypot(x2 - x, y2 - y); let w = m.naturalWidth, h = m.naturalHeight; if (w / h > r) w = h * r; else h = w / r;
     g.save(); g.transform(x1 - x, y1 - y, x2 - x, y2 - y, x, y); g.drawImage(m, (m.naturalWidth - w) / 2, (m.naturalHeight - h) * 0.1, w, h, 0, 0, 1, 1); g.fillStyle = i === 1 || i === 4 ? "rgba(60,45,70,.2)" : "rgba(255,240,205,.08)"; g.fillRect(0, 0, 1, 1); g.restore();
   });
 }
 function fountain() {
+  if (V) return;
   if (!inView(610, 345, 180, 160)) return; g.lineCap = "round";
   const fall = (x, y0, y1, out, n) => { for (let i = 0; i < n; i++) { const z = Math.sin(i * 12.9 + x) * 0.5 + 0.5, p = (T * (0.95 + z * 0.35) + i / n + z) % 1, j = Math.sin(i * 7.7 + x) * 1.3, X = x + j + out * Math.sqrt(p), Y = y0 + (y1 - y0) * p * p, l = 1.2 + p * 3.4; g.fillStyle = `rgba(248,254,255,${(0.35 + z * 0.4) * Math.min(1, p * 6) * (1 - p * 0.35)})`; g.beginPath(); g.ellipse(X, Y, 0.55 + z * 0.4, l, 0, 0, TAU); g.fill(); } };
   [[683, -4], [692, -2], [708, 2], [717, 4]].forEach(([x, o]) => fall(x, 391, 411, o, 7)); [[668, -9], [678, -6], [690, -2], [710, 2], [722, 6], [732, 9]].forEach(([x, o]) => fall(x, 419, 470, o, 15));
@@ -315,6 +317,7 @@ function fountain() {
   [[659, 471], [672, 476], [688, 479], [712, 479], [728, 476], [741, 471]].forEach(([x, y], i) => { for (let r = 0; r < 2; r++) { const p = (T * 0.95 + r / 2 + i * 0.21) % 1; g.strokeStyle = `rgba(255,255,255,${0.7 * (1 - p)})`; g.lineWidth = 0.9; g.beginPath(); g.ellipse(x, y, 1.5 + p * 10, 0.7 + p * 3.8, 0, 0, TAU); g.stroke(); } });
 }
 const COUPLE = [[678, 226, gSrc], [720, 228, bSrc]], CPH = 88;
+const PAPAN = [700, 238]; let MASUK = [642, 527];
 const visited = new Set(store.get(CKEY + "_lihat", []));
 
 let skip = 0, T = 0, last = performance.now(), playing = false, busy = true, intro = null, slow = 0;
@@ -337,7 +340,7 @@ function update(dt) {
   const base = cover(), norm = base * zoom; const wide = vw > vh ? 0.36 : 0.1; let s = norm, tx = me.x + (700 - me.x) * wide, ty = (me.y - 34) + (385 - me.y + 34) * wide;
   if (intro) {
     const t = T - intro.t; const close = Math.max(norm * 1.5, Math.min(vw / 150, vh / 205, base * 4.2));
-    if (t > 2.9 && !intro.walk) { intro.walk = true; $("#intro").classList.add("out"); me.go(642, 527); }
+    if (t > 2.9 && !intro.walk) { intro.walk = true; $("#intro").classList.add("out"); me.go(...MASUK); }
     const k = clamp((t - 2.9) / 3.2, 0, 1), e = k * k * (3 - 2 * k); s = Math.exp(Math.log(close * (1 + Math.min(t, 2.9) * 0.025)) * (1 - e) + Math.log(norm) * e); cam.x = me.x + (tx - me.x) * e; cam.y = me.y - 36 + (ty - me.y + 36) * e; cam.s = s;
     if (t > 6.1) endIntro();
   } else {
@@ -352,23 +355,25 @@ function update(dt) {
 }
 function paint() {
   const s = cam.s * dpr; g.setTransform(s, 0, 0, s, cv.width / 2 - cam.x * s, cv.height / 2 - cam.y * s); g.imageSmoothingQuality = "high";
-  if (ready(mapImg)) g.drawImage(mapImg, 0, 0, W, H); else { g.fillStyle = "#8fbf5a"; g.fillRect(0, 0, W, H); }
+  if (mapImg && ready(mapImg)) g.drawImage(mapImg, 0, 0, W, H); else { g.fillStyle = "#8fbf5a"; g.fillRect(0, 0, W, H); }
   easels(); nature();
-  for (let i = 0; i < 3; i++) { const x = ((T * 9 + i * 620) % 2100) - 400; g.drawImage(cloud, x, 60 + i * 210, 460, 190); }
+  if (!V?.dalam) for (let i = 0; i < 3; i++) { const x = ((T * 9 + i * 620) % 2100) - 400; g.drawImage(cloud, x, 60 + i * 210, 460, 190); }
   const all = [...NPCS, ...others.values(), ...(playing ? [me] : [])];
   if (me.path.length && !intro) { const t = me.path[me.path.length - 1], p = (T * 1.6) % 1; g.strokeStyle = `rgba(255,255,255,${1 - p})`; g.lineWidth = 2.4; g.beginPath(); g.ellipse(t.x, t.y, 6 + p * 12, 3 + p * 6, 0, 0, TAU); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.ellipse(t.x, t.y, 4, 2.2, 0, 0, TAU); g.fill(); }
   all.forEach(drawShadow);
   const L = all.map((a) => ({ b: a.y, f: () => drawActor(a) }));
-  COUPLE.forEach(([x, y, src], i) => L.push({ b: y, f: () => { const m = img(src()); if (!ready(m)) return; const h = CPH * (1 + Math.sin(T * 1.9 + i) * 0.006), w = CPH * m.naturalWidth / m.naturalHeight; g.fillStyle = "rgba(60,20,20,.22)"; g.beginPath(); g.ellipse(x + 3, y - 1, w * 0.46, 5, 0, 0, TAU); g.fill(); g.drawImage(m, x - w / 2, y - h, w, h); } }));
-  OCC.forEach((o) => { if (all.some((a) => a.y < o.b && a.x > o.x - 14 && a.x < o.x + o.w + 14 && a.y > o.y && a.y - 92 < o.y + o.h)) L.push({ b: o.b, f: () => ready(o.i) && g.drawImage(o.i, o.x, o.y, o.w, o.h) }); });
+  COUPLE.forEach(([x, y, src], i) => L.push({ b: y, f: () => { const m = img(src()); if (!ready(m)) return; const B = V?.besar || 1, h = CPH * B * (1 + Math.sin(T * 1.9 + i) * 0.006), w = CPH * B * m.naturalWidth / m.naturalHeight; g.fillStyle = "rgba(60,20,20,.22)"; g.beginPath(); g.ellipse(x + 3, y - 1, w * 0.46, 5, 0, 0, TAU); g.fill(); g.drawImage(m, x - w / 2, y - h, w, h); } }));
+  (V ? V.occ : OCC).forEach((o) => { if (all.some((a) => a.y < o.b && a.x > o.x - 14 && a.x < o.x + o.w + 14 && a.y > o.y && a.y - 92 * (V?.besar || 1) < o.y + o.h)) L.push({ b: o.b, f: () => (o.c || (o.i && ready(o.i))) && g.drawImage(o.c || o.i, o.x, o.y, o.w, o.h) }); });
+  if (V) for (const [k, n] of [["pelaminan", dekorId], ["gapura", dekorId + "-gapura"]]) L.push({ b: V[k].y, f: () => mesin.dekor(n, V[k]) });
+  V?.tegak?.forEach((o) => L.push({ b: o.y, f: () => mesin.tegak(o, calm ? 0 : T) }));
   L.sort((a, b) => a.b - b.b).forEach((l) => l.f());
-  fountain();
+  fountain(); if (V) mesin.atas(V, T, lowQ, calm);
   // kupu-kupu & kelopak
-  flies.forEach((f) => { const x = f.x + Math.sin(T * 0.6 + f.p) * 46 + Math.sin(T * 1.7 + f.p) * 9, y = f.y + Math.cos(T * 0.8 + f.p) * 18, w = Math.abs(Math.sin(T * 13 + f.p)) * 4.4 + 0.8; g.fillStyle = f.c; g.beginPath(); g.ellipse(x - w * 0.8, y, w, 3.8, 0.5, 0, TAU); g.ellipse(x + w * 0.8, y, w, 3.8, -0.5, 0, TAU); g.fill(); g.fillStyle = "#3a231b"; g.fillRect(x - 0.6, y - 3, 1.2, 6); });
+  if (!V?.dalam) flies.forEach((f) => { const x = f.x + Math.sin(T * 0.6 + f.p) * 46 + Math.sin(T * 1.7 + f.p) * 9, y = f.y + Math.cos(T * 0.8 + f.p) * 18, w = Math.abs(Math.sin(T * 13 + f.p)) * 4.4 + 0.8; g.fillStyle = f.c; g.beginPath(); g.ellipse(x - w * 0.8, y, w, 3.8, 0.5, 0, TAU); g.ellipse(x + w * 0.8, y, w, 3.8, -0.5, 0, TAU); g.fill(); g.fillStyle = "#3a231b"; g.fillRect(x - 0.6, y - 3, 1.2, 6); });
   petals.concat(burst).forEach((p) => { g.fillStyle = p.c; g.globalAlpha = p.l === undefined ? 0.9 : Math.min(1, p.l); g.beginPath(); g.ellipse(p.x, p.y, 3, 1.7, p.r + T * 1.4, 0, TAU); g.fill(); }); g.globalAlpha = 1;
   if (intro && !intro.walk) return;
   // nama & papan
-  pill(700, 238, `${nama()}`, { bg: "#b3172b", fg: "#fff6e4", line: "#e0b455", size: small ? 11 : 13 });
+  pill(...PAPAN, `${nama()}`, { bg: "#b3172b", fg: "#fff6e4", line: "#e0b455", size: small ? 11 : 13 });
   all.forEach((a) => a.name && pill(a.x, a.y + 9 / cam.s + 3, a.name, { bg: a.me ? "rgba(179,23,43,.95)" : a.real ? "rgba(20,110,100,.94)" : undefined, fg: a.me || a.real ? "#fff" : undefined, size: 11 }));
   SPOTS.forEach((p, i) => { const y = p.y + Math.sin(T * 2 + i) * 2.4, done = visited.has(p.id); p.hit = pill(p.x, y, `${p.icon} ${p.name}${done ? " ✓" : ""}`, { bg: done ? "#eef7df" : "#fffaf1", line: done ? "#7aa850" : "#b3172b", size: small ? 12.5 : 14.5 }); p.hy = y; });
   all.forEach((a) => a.bub && bubble(a, 86 * a.k / 0.267));
@@ -390,8 +395,9 @@ function tap(p) {
   const s = SPOTS.find((q) => q.hit && Math.abs(p.x - q.x) < q.hit.w / 2 + 6 && Math.abs(p.y - q.hy) < q.hit.h / 2 + 8);
   if (s) { me.go(...s.to); return open(s.id); }
   if (p.x > 645 && p.x < 760 && p.y > 135 && p.y < 246) { shower(700, 150); return open("mempelai"); }
-  const a = [...NPCS, ...others.values()].find((n) => Math.abs(p.x - n.x) < 20 && p.y < n.y + 6 && p.y > n.y - 84);
+  const a = [...NPCS, ...others.values()].find((n) => Math.abs(p.x - n.x) < 20 && p.y < n.y + 6 && p.y > n.y - 84 * (V?.besar || 1));
   if (a) { a.path = []; a.wait = 4; a.dir = me.x > a.x ? 1 : -1; a.back = false; a.say(a.real ? a.greet || "Selamat berbahagia! ❤️" : LINES[Math.floor(Math.random() * LINES.length)]); blip(700); return; }
+  if (V) { const t = V.sentuh.find(([x, y, a, b]) => p.x > x && p.x < a && p.y > y && p.y < b); if (t && !free(p.x, p.y)) { blip(520); if (t[5]) me.go(...t[5]); return toast(t[4]); } cam.free = 0; return me.go(p.x, p.y); }
   if (Math.hypot(p.x - 700, (p.y - 450) * 1.2) < 70) { shower(700, 380, 40, 60); chime(); return toast("⛲ Semoga harapan baikmu terkabul!"); }
   if (p.x > 345 && p.x < 435 && p.y > 660 && p.y < 715) { blip(420); return toast("🦢 Sepasang angsa, seperti kedua mempelai"); }
   if (p.x > 1040 && p.x < 1270 && p.y > 395 && p.y < 555) { me.go(1130, 536); chime(); return toast("🍰 Hidangan siap dinikmati!"); }
@@ -402,6 +408,43 @@ addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; }); addEve
 $("#prompt").onclick = (e) => open(e.currentTarget.dataset.id);
 $("#zIn").onclick = () => { zoom = clamp(zoom * 1.25, 1, 3.4); }; $("#zOut").onclick = () => { zoom = clamp(zoom / 1.25, 1, 3.4); };
 $$(".emo button").forEach((b) => (b.onclick = () => { me.say(b.dataset.e, 2.4); blip(780); if (b.dataset.e.startsWith("🎉")) shower(me.x, me.y - 70, 40, 60); NPCS.forEach((n) => { if (Math.hypot(n.x - me.x, n.y - me.y) < 150) n.say("Halo! 😊", 2.4); }); }));
+
+// ===================== TEMPAT & DEKOR =====================
+const LT = window.LATAR || { LOKASI: { taman: { nama: "Taman Bunga" } }, DEKOR: {}, mesin: () => ({}) }, mesin = LT.mesin({ g, img, ready, inView, map: () => mapImg, hilang: () => { clearTimeout(pulihT); pulihT = setTimeout(pulih, 400); } });
+let pulihT = 0;
+function pulih() { for (const k in shade) delete shade[k]; if (V && ready(mapImg)) { mesin.lupa(V); V.occ.forEach(mesin.potong); } sampul(); }
+cv.addEventListener("contextrestored", pulih);
+const TAMAN = { spots: SPOTS.map((p) => [p.x, p.y, ...p.to]), easel: EASEL.map((e) => [...e]), couple: COUPLE.map((c) => c.slice(0, 2)), npc: NPCS.map((n) => [n.x, n.y]), roam: [...ROAM], flies: flies.map((f) => [f.x, f.y]) };
+// Undangan contoh bisa dilihat dengan tempat lain tanpa mengubah isinya: ?latar=desa&dekor=jawa
+const COBA = INV ? {} : { latar: query.get("latar"), dekor: query.get("dekor") };
+let latarId = "", dekorId = "";
+function setLatar() {
+  if (INV && online && !admin && !version && !saved) return;      // tunggu isi undangan supaya tidak mengunduh gambar yang salah
+  const ada = (o, ...a) => a.find((k) => k && Object.hasOwn(o, k)), id = ada(LT.LOKASI, COBA.latar, cfg.latar) || "taman", dk = ada(LT.DEKOR, COBA.dekor, cfg.dekor) || "jawa";
+  if (id === latarId && (id === "taman" || dk === dekorId)) return;
+  const pindah = id !== latarId, dulu = Boolean(latarId); latarId = id; dekorId = dk;
+  if (pindah) {
+    if (V) mesin.lupa(V); V = id === "taman" ? null : LT.ambil(id); const A = V || TAMAN;
+    if (V) { const v = V, m = (mapImg = img(`latar/${id}${small ? "-hp" : ""}`)), siap = () => { if (V === v) { v.occ.forEach(mesin.potong); sampul(); } }; ready(m) ? siap() : m.addEventListener("load", siap, { once: true }); }
+    else { mapImg = img(small ? "peta-hp" : "peta"); OCC.forEach((o) => { o.i = img(`d-${o.n}`); }); TREE.forEach((t) => { t.i = img(`t-${t.n}`); }); swanImg.splice(0, 2, img("angsa1"), img("angsa2")); }
+    SPOTS.forEach((p, i) => { const [x, y, a, b] = V ? V.spots[p.id] : A.spots[i]; Object.assign(p, { x, y, to: [a, b] }); });
+    A.easel.forEach((e, i) => { EASEL[i] = e; }); (V ? V.mempelai : A.couple).forEach(([x, y], i) => { COUPLE[i][0] = x; COUPLE[i][1] = y; }); (A.flies || []).forEach(([x, y], i) => Object.assign(flies[i], { x, y }));
+    ROAM.splice(0, ROAM.length, ...A.roam); PAPAN.splice(0, 2, ...(V ? V.papan : [700, 238])); MASUK = V ? V.masuk : [642, 527];
+    RUANG = V ? { walk: V.walk, ring: [], block: V.block, blockP: V.blockP } : { walk: WALK, ring: RING, block: BLOCK, blockP: [] }; grid = mkGrid();
+    NPCS.forEach((n, i) => Object.assign(n, { x: A.npc[i][0], y: A.npc[i][1], path: [] })); others.forEach((o) => { o.path = []; if (!free(o.x, o.y)) [o.x, o.y] = ROAM[Math.floor(Math.random() * ROAM.length)]; });
+    if (dulu && playing) Object.assign(me, { x: MASUK[0], y: MASUK[1], path: [] });
+    $(".mapwrap img").src = V ? `aset/latar/${id}-kecil.webp` : "aset/peta-kecil.webp"; denah();
+  }
+  if (V) [dk, dk + "-gapura"].forEach((n) => { const m = img("dekor/" + n); if (!ready(m)) m.addEventListener("load", sampul, { once: true }); });
+  sampul();
+}
+// Gambar sampul: taman memakai gambar jadi, tempat lain disusun dari peta dan dekornya
+function sampul() {
+  const b = $(".scene .bg:not(canvas)"); let c = $(".scene canvas.bg"); b.hidden = Boolean(V); if (c) c.hidden = !V; if (!V) return;
+  if (!c) { c = document.createElement("canvas"); c.className = "bg"; b.after(c); } c.width = 1380; c.height = 766;
+  const x = c.getContext("2d"), [X, Y, w, h] = V.sampul, m = mapImg, d = img("dekor/" + dekorId), s = c.width / w; if (!ready(m)) return; const q = m.naturalWidth / W; x.drawImage(m, X * q, Y * q, w * q, h * q, 0, 0, c.width, c.height);
+  if (ready(d)) { const o = V.pelaminan, t = o.w * d.naturalHeight / d.naturalWidth; x.setTransform(1, o.miring || 0, 0, 1, (o.x - X) * s, (o.y - Y) * s); x.drawImage(d, -o.w / 2 * s, -t * s, o.w * s, t * s); }
+}
 
 // ===================== SAMPUL =====================
 const ses = store.get(CKEY + "_tamu", null), fresh = ses && Date.now() - ses.t < 864e5 ? ses : null;
@@ -416,26 +459,26 @@ function chars() {
 $$(".seg button").forEach((b) => (b.onclick = () => { gender = b.dataset.g; char = GUESTS.find((c) => c.g === gender); chars(); }));
 chars();
 function sync() {
-  const n = `${nama()}`; document.title = `Undangan Pernikahan ${n}`; $("#cvName").textContent = n; $("#cvDate").textContent = fmtDate(cfg.eventDate);
+  setLatar(); const n = `${nama()}`; document.title = `Undangan Pernikahan ${n}`; $("#cvName").textContent = n; $("#cvDate").textContent = fmtDate(cfg.eventDate);
   $("#cvG").src = `aset/${gSrc()}.webp`; $("#cvB").src = `aset/${bSrc()}.webp`; $("#cvB").style.height = cfg.brideStyle === "minang" ? "104%" : ""; img(gSrc()); img(bSrc()); readyVoice().catch(() => {}); if (cfg.musicMode === "file") song.load().catch(() => {});
 }
 $("#join").onsubmit = (e) => {
   e.preventDefault();
   const n = $("#inName").value.trim() || "Tamu Spesial", s = $("#inGreet").value.trim();
-  Object.assign(me, { id: char.id, name: n, greet: s, x: 700, y: 742, path: [], back: false, dir: 1, ph: IDLE });
+  const [mx, my] = V?.datang || [700, 742]; Object.assign(me, { id: char.id, name: n, greet: s, x: mx, y: my, path: [], back: false, dir: 1, ph: IDLE });
   const now = store.get(CKEY + "_tamu", null), id = now?.i && Date.now() - now.t < 864e5 ? now.i : `t_${crypto.randomUUID ? crypto.randomUUID() : Date.now() + "_" + Math.random().toString(36).slice(2, 10)}`;
   store.set(CKEY + "_tamu", { i: id, n, s, c: char.id, t: Date.now() }); me.uid = id; presence();
   $("#meName").textContent = n; face($("#ava"), char.id, "face"); dock();
-  $("#cover").hidden = true; $("#hud").hidden = false; playing = true; busy = true; document.body.classList.add("busy"); cam.x = 700; cam.y = 700;
+  $("#cover").hidden = true; $("#hud").hidden = false; playing = true; busy = true; document.body.classList.add("busy"); cam.x = mx; cam.y = my - 42;
   if (cfg.musicMode !== "none") setMusic(true, true);
   greeting(startIntro);
 };
 $("#btnMe").onclick = () => { playing = false; $("#hud").hidden = true; $("#cover").hidden = false; };
 function startIntro() {
-  if (calm) { busy = false; document.body.classList.remove("busy"); return me.go(642, 527); }
+  if (calm) { busy = false; document.body.classList.remove("busy"); return me.go(...MASUK); }
   $("#intro strong").textContent = me.name; $("#intro .s").textContent = `di pernikahan ${nama()}`; $("#intro").classList.remove("out"); $("#intro").hidden = false; intro = { t: T, walk: false }; me.say("", 0);
 }
-function endIntro() { if (!intro) return; if (!intro.walk) me.go(642, 527); intro = null; $("#intro").hidden = true; busy = false; document.body.classList.remove("busy"); if (me.greet) me.say(me.greet, 4); }
+function endIntro() { if (!intro) return; if (!intro.walk) me.go(...MASUK); intro = null; $("#intro").hidden = true; busy = false; document.body.classList.remove("busy"); if (me.greet) me.say(me.greet, 4); }
 $("#intro").onclick = endIntro;
 
 // ===================== SAMBUTAN SUARA =====================
@@ -476,7 +519,8 @@ $("#vSkip").onclick = endVoice;
 $("#vPlay").onclick = () => { if (!vr) return; if (!vr.src) { if (vr.end) vr.t = 0; vr.on = !vr.on || Boolean(vr.end); } else voiceEl.paused ? voiceEl.play().catch(() => toast("Rekaman tidak bisa diputar di perangkat ini.")) : voiceEl.pause(); };
 
 // ===================== DENAH & MENU =====================
-SPOTS.forEach((p) => { const b = document.createElement("button"); b.textContent = p.icon; b.title = p.name; b.setAttribute("aria-label", `Ke ${p.name}`); b.style.left = `${clamp(p.to[0], 60, 1340) / W * 100}%`; b.style.top = `${p.id === "mempelai" ? 22 : p.to[1] / H * 100}%`; b.onclick = () => { cam.free = 0; me.go(...p.to); toast(`${p.icon} Menuju ${p.name}…`); }; $(".mapwrap").append(b); });
+const denah = () => { $$(".mapwrap button").forEach((b) => b.remove()); SPOTS.forEach((p) => { const b = document.createElement("button"); b.textContent = p.icon; b.title = p.name; b.setAttribute("aria-label", `Ke ${p.name}`); b.style.left = `${clamp(p.to[0], 60, 1340) / W * 100}%`; b.style.top = `${p.id === "mempelai" ? 22 : p.to[1] / H * 100}%`; b.onclick = () => { cam.free = 0; me.go(...p.to); toast(`${p.icon} Menuju ${p.name}…`); }; $(".mapwrap").append(b); }); };
+denah();
 $("#btnMap").onclick = () => { $("#mini").hidden = !$("#mini").hidden; };
 $("#btnMusic").onclick = () => setMusic(!musicOn);
 $("#btnSetup").onclick = $("#cvSetup").onclick = () => open("atur");
@@ -559,17 +603,20 @@ const shrink = (f, m = 760) => new Promise((ok, no) => { const i = new Image(); 
 function setupView() {
   const d = { ...cfg, prewedPhotos: [...cfg.prewedPhotos] }, F = (k, l, m = 60, x = "") => `<label for="f_${k}">${l}</label><input id="f_${k}" data-k="${k}" maxlength="${m}" value="${esc(d[k])}" ${x}>`, A = (k, l, m) => `<label for="f_${k}">${l}</label><textarea id="f_${k}" data-k="${k}" maxlength="${m}">${esc(d[k])}</textarea>`;
   const pick = (k, l, p) => `<div class="pick" data-p="${k}">${l.map(([i, n]) => `<button type="button" data-v="${i}" aria-pressed="${d[k] === i}"><img src="aset/${p}-${i}.webp" alt="" loading="lazy">${n}</button>`).join("")}</div>`;
+  const pickL = (k, o, f) => `<div class="pick lebar" data-p="${k}">${Object.entries(o).map(([i, n]) => `<button type="button" data-v="${i}" aria-pressed="${d[k] === i}"><img src="aset/${f(i)}.webp" alt="" loading="lazy">${n.nama}</button>`).join("")}</div>`;
   body.innerHTML = `<h2>Atur Undangan</h2><p class="sub">${online ? "Setelah disimpan, tekan Publikasikan supaya semua tamu melihatnya." : "Mode lokal: perubahan hanya terlihat di perangkat ini sampai Supabase diisi."}</p><form id="sf">
   <div class="box"><h3>👰 Mempelai wanita</h3><div class="two st"><div>${F("brideNick", "Nama panggilan", 16, "required")}</div><div>${F("brideFull", "Nama lengkap", 48, "required")}</div></div>${F("brideParents", "Putri dari", 120)}${F("brideIg", "Instagram")}<label>Baju</label>${pick("brideStyle", BRIDE, "wanita")}<label>Foto</label><div class="ph" data-ph="bridePhoto"></div></div>
   <div class="box"><h3>🤵 Mempelai pria</h3><div class="two st"><div>${F("groomNick", "Nama panggilan", 16, "required")}</div><div>${F("groomFull", "Nama lengkap", 48, "required")}</div></div>${F("groomParents", "Putra dari", 120)}${F("groomIg", "Instagram")}<label>Baju</label>${pick("groomStyle", GROOM, "pria")}<label>Foto</label><div class="ph" data-ph="groomPhoto"></div></div>
   <div class="box"><h3>🗓️ Acara</h3><div class="two st"><div>${F("eventDate", "Tanggal", 10, 'type="date" required')}</div><div>${F("akadTime", "Jam akad", 5, 'type="time" required')}</div><div>${F("akadEnd", "Akad selesai", 24)}</div><div>${F("resepsiTime", "Jam resepsi", 32)}</div></div>${F("venueName", "Nama tempat", 70, "required")}${A("address", "Alamat", 180)}${F("mapsUrl", "Link Google Maps (boleh kosong)", 400)}</div>
+  <div class="box"><h3>🏞️ Tempat dan dekor</h3><label>Tempat</label>${pickL("latar", LT.LOKASI, (i) => i === "taman" ? "peta-kecil" : `latar/${i}-kecil`)}<div data-dk><label>Dekor pelaminan dan gapura</label>${pickL("dekor", LT.DEKOR, (i) => `dekor/${i}`)}</div><p class="note" data-dt>Taman Bunga memakai dekor bawaannya.</p></div>
   <div class="box"><h3>🖼️ Galeri dan cerita</h3><div class="ph" data-ph="prewedPhotos"></div>${A("story", "Cerita singkat", 400)}${A("quote", "Kutipan atau doa", 320)}</div>
   <div class="box"><h3>🎙️ Sambutan suara</h3><label for="f_voiceFrom">Suara dari</label><select id="f_voiceFrom" data-k="voiceFrom">${[["bride", "Mempelai wanita"], ["groom", "Mempelai pria"], ["both", "Berdua"]].map(([v, l]) => `<option value="${v}" ${d.voiceFrom === v ? "selected" : ""}>${l}</option>`).join("")}</select><div class="row"><button type="button" class="b" id="rec">⏺️ Rekam</button><label class="b file" style="margin:0">Pilih file<input type="file" id="vf" accept="audio/*"></label><button type="button" class="b" id="vd">Hapus suara</button></div><audio id="va" controls preload="auto" style="width:100%;margin-top:10px" hidden></audio><p class="note" id="vs">${d.voiceVer ? "Rekaman sudah ada." : "Belum ada rekaman. Maksimal 60 detik."}</p>${A("voiceText", "Teks yang muncul (samakan dengan ucapanmu)", 420)}</div>
   <div class="box"><h3>🎵 Lagu latar</h3><label for="f_musicMode">Sumber lagu</label><select id="f_musicMode" data-k="musicMode">${[["none", "Tanpa lagu"], ["link", "Nama file atau link MP3"], ["file", "Unggah lagu"]].map(([v, l]) => `<option value="${v}" ${d.musicMode === v ? "selected" : ""}>${l}</option>`).join("")}</select><div data-m="link">${F("musicUrl", "Nama file atau link", 400, 'placeholder="lagu.mp3"')}<p class="note">Taruh lagu.mp3 di folder yang sama dengan index.html, lalu tulis lagu.mp3.</p></div><div data-m="file"><div class="row"><label class="b file" style="margin:0">Pilih lagu<input type="file" id="mf" accept="audio/*"></label></div><p class="note" id="ms">${d.musicVer ? "Lagu sudah ada." : "Maksimal 2,6 MB."}</p></div></div>
   <div class="box"><h3>🎁 Rekening atau e-wallet</h3>${[0, 1, 2].map((i) => { const a = d.giftAccounts[i] || {}; return `<div class="two st" data-gift><div><label for="gb${i}">Bank ${i + 1}</label><input id="gb${i}" maxlength="30" placeholder="BCA, GoPay" value="${esc(a.bank)}"></div><div><label for="gn${i}">Nomor</label><input id="gn${i}" maxlength="34" inputmode="numeric" value="${esc(a.no)}"></div></div><label for="ga${i}">Atas nama</label><input id="ga${i}" maxlength="48" value="${esc(a.name)}">`; }).join("")}</div>
   <div class="row"><button class="b p w">Simpan</button></div></form>`;
   const ph = () => $$("[data-ph]", body).forEach((b) => { const k = b.dataset.ph, many = k === "prewedPhotos", l = many ? d[k] : d[k] ? [d[k]] : []; b.innerHTML = l.map((s, i) => `<span><img src="${s}" alt="Foto ${i + 1}"><button type="button" class="lnk" style="padding:4px;margin:0;display:block" data-x="${i}">Hapus</button></span>`).join("") + (many && l.length >= 6 ? "" : `<label class="b file" style="margin:0">${l.length && !many ? "Ganti foto" : "Tambah foto"}<input type="file" accept="image/*" ${many ? "multiple" : ""}></label>`); $$("[data-x]", b).forEach((x) => (x.onclick = () => { many ? d[k].splice(x.dataset.x, 1) : (d[k] = ""); ph(); })); const f = $("input", b); if (f) f.onchange = async () => { for (const file of f.files) { try { const s = await shrink(file); if (many) { if (d[k].length < 6) d[k].push(s); } else d[k] = s; } catch { toast("Satu foto tidak bisa dibaca."); } } ph(); }; }); ph();
-  $$("[data-p]", body).forEach((g) => $$("button", g).forEach((b) => (b.onclick = () => { d[g.dataset.p] = b.dataset.v; $$("button", g).forEach((x) => x.setAttribute("aria-pressed", x === b)); })));
+  const dkr = () => { $("[data-dk]", body).hidden = d.latar === "taman"; $("[data-dt]", body).hidden = d.latar !== "taman"; }; dkr();
+  $$("[data-p]", body).forEach((g) => $$("button", g).forEach((b) => (b.onclick = () => { d[g.dataset.p] = b.dataset.v; $$("button", g).forEach((x) => x.setAttribute("aria-pressed", x === b)); dkr(); })));
   const mm = $("#f_musicMode"), mode = () => $$("[data-m]", body).forEach((e) => (e.hidden = e.dataset.m !== mm.value)); mm.onchange = mode; mode();
   const audio = async (s, blob, out, ok) => { try { await s.put(blob); d.voiceVer = cfg.voiceVer; d.musicVer = cfg.musicVer; await s.load(); $(out).textContent = ok; } catch (e) { $(out).textContent = e.message; } };
   $("#mf").onchange = (e) => e.target.files[0] && audio(song, e.target.files[0], "#ms", "Lagu siap. Jangan lupa Simpan."); $("#vf").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) saveVoice(f, 0); }; $("#vd").onclick = () => { d.voiceVer = 0; $("#va").hidden = true; $("#va").pause(); $("#vs").textContent = "Suara akan dihapus setelah disimpan."; };
@@ -600,10 +647,10 @@ function presence() { if (!online || !me.uid) return; me.px = me.x; me.py = me.y
 const loadWish = async () => { netWish = await net.wishes(); }, loadPhoto = async () => { netPhoto = await net.photos(); };
 async function crowd() {
   const a = await net.guests(), seen = new Set();
-  a.forEach((u) => { if (u.id === me.uid || !GUESTS.some((c) => c.id === u.char_id)) return; seen.add(u.id); let o = others.get(u.id); if (!o) { o = new Actor(u.char_id, u.x, u.y, { real: true, speed: 80, dir: u.x > 700 ? -1 : 1 }); others.set(u.id, o); } Object.assign(o, { name: u.name, greet: u.greeting, id: u.char_id }); if (Math.hypot(o.x - u.x, o.y - u.y) > 12 && !o.path.length) o.go(u.x, u.y); }); [...others.keys()].forEach((k) => seen.has(k) || others.delete(k));
+  a.forEach((u) => { if (u.id === me.uid || !GUESTS.some((c) => c.id === u.char_id)) return; seen.add(u.id); let o = others.get(u.id); if (!free(u.x, u.y)) { const s = o || ROAM[seen.size % ROAM.length]; u.x = s.x ?? s[0]; u.y = s.y ?? s[1]; } if (!o) { o = new Actor(u.char_id, u.x, u.y, { real: true, speed: 80, dir: u.x > 700 ? -1 : 1 }); others.set(u.id, o); } Object.assign(o, { name: u.name, greet: u.greeting, id: u.char_id }); if (Math.hypot(o.x - u.x, o.y - u.y) > 12 && !o.path.length) o.go(u.x, u.y); }); [...others.keys()].forEach((k) => seen.has(k) || others.delete(k));
 }
 let beat = 0; if (online) { firstPull().then(() => { if (INV && admin && !version && !cfg.groomNick) open("atur"); }); crowd().catch(() => {}); setInterval(() => { if (document.hidden) return; crowd().catch(() => {}); if (++beat % 4 === 0) pull().catch(() => {}); if (playing && Math.hypot(me.x - me.px, me.y - me.py) > 8) presence(); }, 20000); if (dirty) setDirty(true); }
 
 sync(); requestAnimationFrame(frame);
-if (query.has("uji")) window.__uji = { me, cam, free, route, cfg, NPCS, open, endIntro, set zoom(v) { zoom = v; } };
+if (query.has("uji")) window.__uji = { me, cam, free, route, cfg, NPCS, SPOTS, ROAM, setLatar, get grid() { return grid; }, open, endIntro, set zoom(v) { zoom = v; } };
 })();
