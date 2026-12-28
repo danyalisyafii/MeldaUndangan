@@ -10,10 +10,19 @@ const query = new URLSearchParams(location.search), calm = matchMedia("(prefers-
 const fmtDate = (d, o = { weekday: "long", day: "numeric", month: "long", year: "numeric" }) => { const x = new Date(`${d}T12:00:00`); return isNaN(x) ? d : x.toLocaleDateString("id-ID", o); };
 
 // ===================== DATA & PENYIMPANAN =====================
+// Undangan per acara (Melda Hub): undangan.meldasolutions.com/budi-rania atau ?u=budi-rania. Tanpa alamat itu: undangan contoh.
+const INV = (() => { const p = /^https?:$/.test(location.protocol) ? location.pathname.split("/").filter(Boolean) : [], a = (query.get("u") || (p.length === 1 && !p[0].includes(".") ? p[0] : "")).toLowerCase(); return /^[a-z0-9-]{1,60}$/.test(a) ? a : ""; })();
+// Kunci pengisian datang di belakang tanda #, disimpan selama tab ini terbuka, lalu dihapus dari alamat supaya tidak ikut terbagikan.
+const KEY = (() => {
+  if (!INV) return ""; const n = "undangan_kunci_" + INV, h = /[#&]kunci=([a-z0-9]{20,100})/i.exec(location.hash)?.[1];
+  try { if (h) { sessionStorage.setItem(n, h); history.replaceState(null, "", location.pathname + location.search); } return h || sessionStorage.getItem(n) || ""; } catch { return h || ""; }
+})();
+if (INV) for (const k of Object.keys(window.DATA_AWAL)) if (!/Style$/.test(k)) window.DATA_AWAL[k] = "";      // undangan per acara mulai kosong
 const DEF = Object.assign({ groomPhoto: "", bridePhoto: "", prewedPhotos: [], giftAccounts: [], musicMode: "none", musicVer: 0, voiceFrom: "bride", voiceVer: 0, voiceDur: 0 }, window.DATA_AWAL);
 if (DEF.musicUrl) DEF.musicMode = "link";
-const CKEY = "undangan_v7", OLD = store.get("undangan_iso_config_v3", null);
+const CKEY = INV ? "undangan_acara_" + INV : "undangan_v7", OLD = INV ? null : store.get("undangan_iso_config_v3", null);
 const cfg = { ...DEF };
+const nama = () => (cfg.groomNick || cfg.brideNick ? `${cfg.groomNick} & ${cfg.brideNick}` : "Nama Mempelai");
 const IMG_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/, AUD_OK = /^data:audio\/[\w.+-]+;base64,[A-Za-z0-9+/=]+$/;
 function apply(data) {
   if (!data || typeof data !== "object") return;
@@ -28,13 +37,32 @@ function apply(data) {
 const saved = store.get(CKEY, null);
 if (saved) apply(saved); else if (OLD) { const { musicMode, voiceVer, musicVer, groomStyle, brideStyle, ...rest } = OLD; apply(rest); }
 
-const SB = window.SUPABASE || {}, online = Boolean(SB.url && SB.anonKey), admin = query.has("admin"), owner = !online || admin;
+const SB = (INV ? window.SUPABASE_HUB : window.SUPABASE) || {}, online = Boolean(SB.url && SB.anonKey), admin = INV ? Boolean(KEY) : query.has("admin"), owner = !online || admin;
 document.body.classList.toggle("guest", !owner);
 async function api(path, body) {
   const r = await fetch(SB.url.trim().replace(/\/+$/, "") + "/rest/v1/" + path, { method: body ? "POST" : "GET", headers: { apikey: SB.anonKey.trim(), ...(SB.anonKey.trim().startsWith("eyJ") ? { Authorization: `Bearer ${SB.anonKey.trim()}` } : {}), "Content-Type": "application/json", ...(body && !path.startsWith("rpc") ? { Prefer: "return=minimal" } : {}) }, body: body ? JSON.stringify(body) : undefined, ...(body || !AbortSignal.timeout ? {} : { signal: AbortSignal.timeout(15000) }) });
   if (!r.ok) throw new Error(`Supabase ${r.status}`);
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
+// Semua baca-tulis lewat sini: undangan per acara memakai fungsi inv_* di Supabase Hub, undangan contoh memakai tabel u_*.
+const baca = (what) => api("rpc/inv_read", { p_slug: INV, p_what: what }), kirim = (kind, row) => api("rpc/inv_send", { p_slug: INV, p_kind: kind, p_row: row });
+const net = INV ? {
+  head: async () => { const r = await baca("versi"); if (r?.error) throw new Error("tidak ada"); return r.updated_at; },
+  full: () => baca("isi"), media: (id) => baca(id),
+  save: (id, pass, data) => api("rpc/inv_save", { p_slug: INV, p_key: KEY, p_part: id, p_data: data }),
+  wishes: () => baca("ucapan"), photos: () => baca("foto"), guests: () => baca("tamu"),
+  wish: (w) => kirim("ucapan", w), photo: (p) => kirim("foto", p), seat: (g) => kirim("tamu", g),
+} : {
+  head: async () => (await api("u_config?id=eq.utama&select=updated_at"))[0]?.updated_at,
+  full: async () => (await api("u_config?id=eq.utama&select=data,updated_at"))[0],
+  media: async (id) => (await api(`u_config?id=eq.${id}&select=data`))[0]?.data,
+  save: (id, pass, data) => api("rpc/simpan_undangan", { p_id: id, p_pass: pass, p_data: data }),
+  wishes: () => api("u_wishes?select=name,status,message&order=id.desc&limit=60"), photos: () => api("u_photos?select=name,caption,img&order=id.desc&limit=12"),
+  guests: () => api("u_guests?select=id,name,char_id,greeting,x,y&order=joined_at.desc&limit=14"),
+  wish: (w) => api("u_wishes", w), photo: (p) => api("u_photos", p),
+  seat: (g) => api("rpc/simpan_tamu", { p_id: g.id, p_name: g.name, p_char: g.char_id, p_greeting: g.greeting, p_x: g.x, p_y: g.y }),
+};
+if (INV) $("#pub input").remove();      // kuncinya sudah dari Melda Hub, tidak perlu kata sandi
 let dirty = online && admin && store.get(CKEY + "_kotor", false), version = online && saved ? store.get(CKEY + "_versi", "") : "";
 function setDirty(v) { dirty = v; store.set(CKEY + "_kotor", v); const on = online && admin && v; $("#pub").hidden = !on; document.body.classList.toggle("adabar", on); }
 function save() {
@@ -53,28 +81,30 @@ if (veil) {
 const unveil = () => { if (!veil || veil.classList.contains("pergi")) return; veil.classList.add("pergi"); setTimeout(() => veil.remove(), 500); };
 async function firstPull() {
   const [b, p, t] = [$("b", veil), $("p", veil), $("button", veil)]; b.hidden = false; t.hidden = true; p.textContent = "Membuka undangan…";
-  if (saved) setTimeout(unveil, 2500);      // tamu lama: pakai simpanan kalau internet lambat
-  try { await pull(); await Promise.race([Promise.all([gSrc(), bSrc()].map((n) => img(n).decode().catch(() => {}))), new Promise((ok) => setTimeout(ok, 2500))]); unveil(); }
-  catch { if (saved) return unveil(); b.hidden = true; t.hidden = false; p.textContent = "Undangan belum bisa dimuat. Cek internetmu, lalu coba lagi."; t.onclick = firstPull; }
+  if (saved && (!INV || version || admin)) setTimeout(unveil, 2500);      // tamu lama: pakai simpanan kalau internet lambat
+  try { if (!(await pull())) { veil.firstChild.textContent = "💌"; p.textContent = "Undangan ini belum diterbitkan oleh mempelai."; return; } await Promise.race([Promise.all([gSrc(), bSrc()].map((n) => img(n).decode().catch(() => {}))), new Promise((ok) => setTimeout(ok, 2500))]); unveil(); }
+  catch (e) { if (e?.message === "tidak ada") { p.textContent = "Undangan tidak ditemukan. Periksa lagi alamatnya."; return; } if (saved) return unveil(); b.hidden = true; t.hidden = false; p.textContent = "Undangan belum bisa dimuat. Cek internetmu, lalu coba lagi."; t.onclick = firstPull; }
 }
+// true = ada yang bisa ditampilkan (sudah terbit, atau dibuka oleh pengisinya)
 async function pull() {
-  if (!online || dirty) return;
-  const h = await api("u_config?id=eq.utama&select=updated_at");
-  if (!h.length) { if (admin) setDirty(true); return; }
-  if (h[0].updated_at === version) return;
-  const d = await api("u_config?id=eq.utama&select=data,updated_at");
-  if (dirty) return; version = d[0].updated_at; apply(d[0].data); store.set(CKEY + "_versi", store.set(CKEY, cfg) ? version : ""); sync();
+  if (!online || dirty) return true;
+  const h = await net.head();
+  if (!h) { if (admin && !INV) setDirty(true); return !INV || admin; }
+  if (h === version) return true;
+  const d = await net.full();
+  if (dirty) return true; version = d.updated_at; apply(d.data); store.set(CKEY + "_versi", store.set(CKEY, cfg) ? version : ""); sync(); return true;
 }
 
 // ===================== AUDIO (lagu & suara) =====================
 const kv = (k, v) => new Promise((ok) => { let q; try { q = indexedDB.open("undangan_v7", 1); } catch { return ok(null); } q.onupgradeneeded = () => q.result.createObjectStore("kv"); q.onerror = () => ok(null); q.onsuccess = () => { const s = q.result.transaction("kv", "readwrite").objectStore("kv"), r = v === undefined ? s.get(k) : s.put(v, k); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }; });
 const MAX_AUDIO = 2600000;
 function slot(id, verKey) {
+  const kid = INV ? INV + ":" + id : id;
   const s = { url: "", ver: -1, pending: false };
   s.load = async () => {
     const v = cfg[verKey]; if (!v) return ""; if (s.ver === v) return s.url;
-    let r = await kv(id);
-    if ((!r || r.ver !== v) && online) { r = (await api(`u_config?id=eq.${id}&select=data`))[0]?.data; if (r && AUD_OK.test(r.audio || "")) kv(id, { ver: r.ver, audio: r.audio }); }
+    let r = await kv(kid);
+    if ((!r || r.ver !== v) && online) { r = await net.media(id); if (r && AUD_OK.test(r.audio || "")) kv(kid, { ver: r.ver, audio: r.audio }); }
     if (!r || !AUD_OK.test(r.audio || "")) return "";
     const b = await (await fetch(r.audio)).blob(); s.url = URL.createObjectURL(b); s.ver = v; return s.url;
   };
@@ -82,11 +112,11 @@ function slot(id, verKey) {
     if (blob.size > MAX_AUDIO) return no(new Error(`File ${(blob.size / 1e6).toFixed(1)} MB, terlalu besar untuk diunggah di sini (maksimal 2,6 MB). Untuk lagu besar, taruh filenya di GitHub lalu pilih "Nama file atau link MP3".`));
     const c = new Blob([blob], { type: (blob.type || "audio/mpeg").split(";")[0] }), rd = new FileReader();
     rd.onerror = () => no(new Error("File gagal dibaca."));
-    rd.onload = async () => { if (!AUD_OK.test(rd.result)) return no(new Error("Format tidak didukung. Pakai MP3 atau M4A.")); const v = Date.now(); await kv(id, { ver: v, audio: rd.result, pending: true }); cfg[verKey] = v; s.pending = true; ok(); };
+    rd.onload = async () => { if (!AUD_OK.test(rd.result)) return no(new Error("Format tidak didukung. Pakai MP3 atau M4A.")); const v = Date.now(); await kv(kid, { ver: v, audio: rd.result, pending: true }); cfg[verKey] = v; s.pending = true; ok(); };
     rd.readAsDataURL(c);
   });
-  s.push = async (pass) => { const r = await kv(id); if (!s.pending || !cfg[verKey] || !r) return true; const ok = await api("rpc/simpan_undangan", { p_id: id, p_pass: pass, p_data: { ver: r.ver, audio: r.audio } }); if (ok) { s.pending = false; kv(id, { ver: r.ver, audio: r.audio }); } return ok; };
-  kv(id).then((r) => { if (r?.pending && r.ver === cfg[verKey]) s.pending = true; });
+  s.push = async (pass) => { const r = await kv(kid); if (!s.pending || !cfg[verKey] || !r) return true; const ok = await net.save(id, pass, { ver: r.ver, audio: r.audio }); if (ok) { s.pending = false; kv(kid, { ver: r.ver, audio: r.audio }); } return ok; };
+  kv(kid).then((r) => { if (r?.pending && r.ver === cfg[verKey]) s.pending = true; });
   return s;
 }
 const song = slot("lagu", "musicVer"), voice = slot("suara", "voiceVer");
@@ -338,7 +368,7 @@ function paint() {
   petals.concat(burst).forEach((p) => { g.fillStyle = p.c; g.globalAlpha = p.l === undefined ? 0.9 : Math.min(1, p.l); g.beginPath(); g.ellipse(p.x, p.y, 3, 1.7, p.r + T * 1.4, 0, TAU); g.fill(); }); g.globalAlpha = 1;
   if (intro && !intro.walk) return;
   // nama & papan
-  pill(700, 238, `${cfg.groomNick} & ${cfg.brideNick}`, { bg: "#b3172b", fg: "#fff6e4", line: "#e0b455", size: small ? 11 : 13 });
+  pill(700, 238, `${nama()}`, { bg: "#b3172b", fg: "#fff6e4", line: "#e0b455", size: small ? 11 : 13 });
   all.forEach((a) => a.name && pill(a.x, a.y + 9 / cam.s + 3, a.name, { bg: a.me ? "rgba(179,23,43,.95)" : a.real ? "rgba(20,110,100,.94)" : undefined, fg: a.me || a.real ? "#fff" : undefined, size: 11 }));
   SPOTS.forEach((p, i) => { const y = p.y + Math.sin(T * 2 + i) * 2.4, done = visited.has(p.id); p.hit = pill(p.x, y, `${p.icon} ${p.name}${done ? " ✓" : ""}`, { bg: done ? "#eef7df" : "#fffaf1", line: done ? "#7aa850" : "#b3172b", size: small ? 12.5 : 14.5 }); p.hy = y; });
   all.forEach((a) => a.bub && bubble(a, 86 * a.k / 0.267));
@@ -386,7 +416,7 @@ function chars() {
 $$(".seg button").forEach((b) => (b.onclick = () => { gender = b.dataset.g; char = GUESTS.find((c) => c.g === gender); chars(); }));
 chars();
 function sync() {
-  const n = `${cfg.groomNick} & ${cfg.brideNick}`; document.title = `Undangan Pernikahan ${n}`; $("#cvName").textContent = n; $("#cvDate").textContent = fmtDate(cfg.eventDate);
+  const n = `${nama()}`; document.title = `Undangan Pernikahan ${n}`; $("#cvName").textContent = n; $("#cvDate").textContent = fmtDate(cfg.eventDate);
   $("#cvG").src = `aset/${gSrc()}.webp`; $("#cvB").src = `aset/${bSrc()}.webp`; $("#cvB").style.height = cfg.brideStyle === "minang" ? "104%" : ""; img(gSrc()); img(bSrc()); readyVoice().catch(() => {}); if (cfg.musicMode === "file") song.load().catch(() => {});
 }
 $("#join").onsubmit = (e) => {
@@ -403,7 +433,7 @@ $("#join").onsubmit = (e) => {
 $("#btnMe").onclick = () => { playing = false; $("#hud").hidden = true; $("#cover").hidden = false; };
 function startIntro() {
   if (calm) { busy = false; document.body.classList.remove("busy"); return me.go(642, 527); }
-  $("#intro strong").textContent = me.name; $("#intro .s").textContent = `di pernikahan ${cfg.groomNick} & ${cfg.brideNick}`; $("#intro").classList.remove("out"); $("#intro").hidden = false; intro = { t: T, walk: false }; me.say("", 0);
+  $("#intro strong").textContent = me.name; $("#intro .s").textContent = `di pernikahan ${nama()}`; $("#intro").classList.remove("out"); $("#intro").hidden = false; intro = { t: T, walk: false }; me.say("", 0);
 }
 function endIntro() { if (!intro) return; if (!intro.walk) me.go(642, 527); intro = null; $("#intro").hidden = true; busy = false; document.body.classList.remove("busy"); if (me.greet) me.say(me.greet, 4); }
 $("#intro").onclick = endIntro;
@@ -428,7 +458,7 @@ function greeting(done) {
 function play(src, text, done) {
   $(".vface").hidden = $(".ctl").hidden = false; $("#vSkip").onclick = endVoice;
   const w = cfg.voiceFrom, words = (text || "Terima kasih sudah membuka undangan kami.").split(/\s+/), q = $("#voice blockquote");
-  $("#voice h2").textContent = `Pesan dari ${w === "both" ? `${cfg.groomNick} & ${cfg.brideNick}` : w === "groom" ? cfg.groomNick : cfg.brideNick}`;
+  $("#voice h2").textContent = `Pesan dari ${w === "both" ? `${nama()}` : w === "groom" ? cfg.groomNick : cfg.brideNick}`;
   $("#vG").src = `aset/${gSrc()}.webp`; $("#vB").src = `aset/${bSrc()}.webp`; $("#vG").hidden = w === "bride"; $("#vB").hidden = w === "groom"; $(".vface").classList.toggle("both", w === "both"); $("#vB").style.top = cfg.brideStyle === "minang" ? "-20px" : "";
   q.textContent = ""; words.forEach((x) => { const s = document.createElement("span"); s.textContent = x + " "; q.append(s); });
   const sp = [...q.children], len = Math.max(4, words.length * 0.42), run = (vr = { done, src, t: 0, l: performance.now(), on: !src });
@@ -474,12 +504,12 @@ let netWish = [], netPhoto = [];
 const VIEW = {
   mempelai() {
     const card = (r, tag, n, p, ph, i, ill) => `<div class="pf"><button class="pt" data-z="${ph ? 1 : ""}" aria-label="Perbesar foto ${esc(n)}">${ph ? `<img src="${ph}" alt="${esc(n)}">` : `<img class="ill" src="aset/${ill}.webp" alt="Ilustrasi ${esc(n)}">`}</button><b>${tag}</b><h3>${esc(n)}</h3><p>${esc(p)}</p>${ig(i) ? `<a href="https://www.instagram.com/${ig(i)}/" target="_blank" rel="noopener">@${ig(i)}</a>` : ""}</div>`;
-    body.innerHTML = `<h2>${esc(cfg.groomNick)} & ${esc(cfg.brideNick)}</h2><p class="sub">Dengan memohon rahmat dan rida Tuhan, kami mengundang Bapak/Ibu/Saudara/i ke hari bahagia kami.</p><div class="two">${card("b", "Mempelai Wanita", cfg.brideFull, cfg.brideParents, cfg.bridePhoto, cfg.brideIg, bSrc())}${card("g", "Mempelai Pria", cfg.groomFull, cfg.groomParents, cfg.groomPhoto, cfg.groomIg, gSrc())}</div>${cfg.quote ? `<div class="box qt">${esc(cfg.quote)}</div>` : ""}${cfg.story ? `<div class="box"><h3>Cerita kami</h3><p>${esc(cfg.story)}</p></div>` : ""}<div class="row">${cfg.voiceVer || cfg.voiceText.trim() ? '<button class="b" id="hear">🎙️ Dengar sambutan</button>' : ""}<button class="b own" id="ed">⚙️ Ubah</button></div>`;
+    body.innerHTML = `<h2>${esc(nama())}</h2><p class="sub">Dengan memohon rahmat dan rida Tuhan, kami mengundang Bapak/Ibu/Saudara/i ke hari bahagia kami.</p><div class="two">${card("b", "Mempelai Wanita", cfg.brideFull, cfg.brideParents, cfg.bridePhoto, cfg.brideIg, bSrc())}${card("g", "Mempelai Pria", cfg.groomFull, cfg.groomParents, cfg.groomPhoto, cfg.groomIg, gSrc())}</div>${cfg.quote ? `<div class="box qt">${esc(cfg.quote)}</div>` : ""}${cfg.story ? `<div class="box"><h3>Cerita kami</h3><p>${esc(cfg.story)}</p></div>` : ""}<div class="row">${cfg.voiceVer || cfg.voiceText.trim() ? '<button class="b" id="hear">🎙️ Dengar sambutan</button>' : ""}<button class="b own" id="ed">⚙️ Ubah</button></div>`;
     $$(".pt", body).forEach((b) => (b.onclick = () => big($("img", b).src))); $("#ed").onclick = () => open("atur"); if ($("#hear")) $("#hear").onclick = () => greeting(() => {});
   },
   jadwal() {
-    const t0 = new Date(`${cfg.eventDate}T${cfg.akadTime}:00`), z = (d) => d.toISOString().replace(/[-:]|\.\d+/g, ""), cal = isNaN(t0) ? "" : `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Pernikahan ${cfg.groomNick} & ${cfg.brideNick}`)}&dates=${z(t0)}/${z(new Date(+t0 + 6 * 36e5))}&location=${encodeURIComponent(`${cfg.venueName}, ${cfg.address}`)}`;
-    body.innerHTML = `<h2>Rangkaian Acara</h2><p class="sub">${esc(fmtDate(cfg.eventDate))}</p><div class="cd">${["Hari", "Jam", "Menit", "Detik"].map((l) => `<div><strong>0</strong><span>${l}</span></div>`).join("")}</div><div class="two" style="margin-top:12px"><div class="box" style="margin:0"><h3>💍 Akad Nikah</h3><p>${esc(cfg.akadTime.replace(":", "."))} – ${esc(cfg.akadEnd)}</p></div><div class="box" style="margin:0"><h3>🥂 Resepsi</h3><p>${esc(cfg.resepsiTime)}</p></div></div><div class="box"><h3>${esc(cfg.venueName)}</h3><p>${esc(cfg.address)}</p></div><div class="row">${cal ? `<a class="b p" target="_blank" rel="noopener" href="${esc(cal)}">Simpan ke kalender</a>` : ""}<button class="b" id="toLoc">Lihat lokasi</button></div>`;
+    const t0 = new Date(`${cfg.eventDate}T${cfg.akadTime}:00`), z = (d) => d.toISOString().replace(/[-:]|\.\d+/g, ""), cal = isNaN(t0) ? "" : `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Pernikahan ${nama()}`)}&dates=${z(t0)}/${z(new Date(+t0 + 6 * 36e5))}&location=${encodeURIComponent(`${cfg.venueName}, ${cfg.address}`)}`;
+    body.innerHTML = `<h2>Rangkaian Acara</h2><p class="sub">${esc(fmtDate(cfg.eventDate))}</p><div class="cd">${["Hari", "Jam", "Menit", "Detik"].map((l) => `<div><strong>0</strong><span>${l}</span></div>`).join("")}</div><div class="two" style="margin-top:12px"><div class="box" style="margin:0"><h3>💍 Akad Nikah</h3><p>${esc(cfg.akadTime.replace(":", "."))}${cfg.akadEnd ? ` – ${esc(cfg.akadEnd)}` : ""}</p></div>${cfg.resepsiTime ? `<div class="box" style="margin:0"><h3>🥂 Resepsi</h3><p>${esc(cfg.resepsiTime)}</p></div>` : ""}</div><div class="box"><h3>${esc(cfg.venueName)}</h3><p>${esc(cfg.address)}</p></div><div class="row">${cal ? `<a class="b p" target="_blank" rel="noopener" href="${esc(cal)}">Simpan ke kalender</a>` : ""}<button class="b" id="toLoc">Lihat lokasi</button></div>`;
     const s = $$(".cd strong", body), tick = () => { const d = Math.max(0, t0 - Date.now()); [d / 864e5, d % 864e5 / 36e5, d % 36e5 / 6e4, d % 6e4 / 1e3].forEach((v, i) => (s[i].textContent = Math.floor(v) || 0)); }; tick(); timer = setInterval(tick, 1000); $("#toLoc").onclick = () => open("lokasi");
   },
   lokasi() { const m = maps(); body.innerHTML = `<h2>${esc(cfg.venueName)}</h2><p class="sub">${esc(cfg.address)}</p><iframe title="Peta lokasi" loading="lazy" src="${esc(m.embed)}"></iframe><div class="row"><a class="b p" target="_blank" rel="noopener" href="${esc(m.open)}">Buka Google Maps</a><button class="b" id="cp">Salin alamat</button></div>`; $("#cp").onclick = () => copy(`${cfg.venueName}, ${cfg.address}`, "Alamat disalin"); },
@@ -500,7 +530,7 @@ const VIEW = {
     $("#rf").onsubmit = async (e) => {
       e.preventDefault(); const w = { name: $("#rn").value.trim(), status: $("#rs").value, guest_count: clamp(+$("#rc").value || 1, 1, 10), message: $("#rm").value.trim() }; if (!w.name || !w.message) return toast("Nama dan ucapan perlu diisi.");
       const b = $("button", e.target); b.disabled = true;
-      try { if (online) { await api("u_wishes", w); netWish.unshift(w); } else store.set(CKEY + "_ucapan", [w, ...wishes()].slice(0, 100)); $("#rm").value = ""; list(); chime(); shower(me.x, me.y - 60, 60); me.greet = w.message.slice(0, 42); presence(); toast("Terima kasih, ucapanmu terkirim 💌"); } catch { toast("Gagal terkirim. Cek internet lalu coba lagi."); } b.disabled = false;
+      try { if (online) { await net.wish(w); netWish.unshift(w); } else store.set(CKEY + "_ucapan", [w, ...wishes()].slice(0, 100)); $("#rm").value = ""; list(); chime(); shower(me.x, me.y - 60, 60); me.greet = w.message.slice(0, 42); presence(); toast("Terima kasih, ucapanmu terkirim 💌"); } catch { toast("Gagal terkirim. Cek internet lalu coba lagi."); } b.disabled = false;
     };
   },
   photobooth: boothView, atur: setupView,
@@ -509,7 +539,7 @@ const VIEW = {
 // ===================== PHOTOBOOTH =====================
 const B = { id: "mawar", filter: "Normal", stickers: ["💍", "❤️"], cap: "" };
 function boothView() {
-  let stream = null, src = null, mir = false, dead = false; const data = () => ({ names: `${cfg.groomNick} & ${cfg.brideNick}`, date: fmtDate(cfg.eventDate), sub: B.cap.trim() ? `"${B.cap.trim()}"` : `${fmtDate(cfg.eventDate, { day: "numeric", month: "short", year: "numeric" })} • ${me.name || "Tamu"}`, filter: B.filter, stickers: B.stickers, mirror: mir });
+  let stream = null, src = null, mir = false, dead = false; const data = () => ({ names: `${nama()}`, date: fmtDate(cfg.eventDate), sub: B.cap.trim() ? `"${B.cap.trim()}"` : `${fmtDate(cfg.eventDate, { day: "numeric", month: "short", year: "numeric" })} • ${me.name || "Tamu"}`, filter: B.filter, stickers: B.stickers, mirror: mir });
   body.innerHTML = `<h2>Photobooth</h2><p class="sub">Ambil selfie atau unggah foto, lalu pilih template.</p><div class="stage"><canvas id="bc" width="720" height="900"></canvas><video id="bv" autoplay playsinline muted hidden></video><b id="bn" hidden></b></div><div class="row" style="justify-content:center"><button class="b" id="bk">📹 Kamera</button><label class="b file" style="margin:0">🖼️ Unggah foto<input type="file" id="bu" accept="image/*"></label><button class="b p" id="bs" hidden>📸 Jepret</button></div><label>Template (${Booth.list.length} pilihan)</label><div class="frames">${Booth.list.map((f) => `<button data-f="${f.id}" aria-pressed="${f.id === B.id}"><canvas width="144" height="180"></canvas>${f.name}</button>`).join("")}</div><label>Filter</label><div class="chips" id="fl">${Booth.filters.map((f) => `<button aria-pressed="${f === B.filter}">${f}</button>`).join("")}</div><label>Stiker (maksimal 4)</label><div class="chips" id="st">${["💍", "❤️", "🎉", "✨", "🌸", "🥂"].map((s) => `<button aria-pressed="${B.stickers.includes(s)}">${s}</button>`).join("")}</div><label for="bt">Tulisan</label><input id="bt" maxlength="46" placeholder="Happy wedding!" value="${esc(B.cap)}"><div class="row"><button class="b p" id="bd" disabled>Unduh foto</button><button class="b" id="bg" disabled>Pajang di galeri</button></div>`;
   const cvs = $("#bc"), vid = $("#bv"), draw = () => Booth.draw(cvs, B.id, src, data()), thumbs = () => $$(".frames button", body).forEach((b) => Booth.draw($("canvas", b), b.dataset.f, src, { ...data(), stickers: null }));
   const stop = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; vid.hidden = true; $("#bs") && ($("#bs").hidden = true); }; cleanup = () => { dead = true; stop(); };
@@ -521,7 +551,7 @@ function boothView() {
   press("#fl button", (b) => { B.filter = b.textContent; $$("#fl button").forEach((x) => x.setAttribute("aria-pressed", x === b)); thumbs(); }); press("#st button", (b) => { const s = b.textContent; if (B.stickers.includes(s)) B.stickers = B.stickers.filter((x) => x !== s); else B.stickers = [...B.stickers, s].slice(-4); $$("#st button").forEach((x) => x.setAttribute("aria-pressed", B.stickers.includes(x.textContent))); });
   $("#bt").oninput = (e) => { B.cap = e.target.value; draw(); };
   $("#bd").onclick = () => cvs.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `photobooth-${cfg.groomNick}-${cfg.brideNick}.jpg`.toLowerCase().replace(/[^a-z0-9.-]+/g, "-"); a.click(); toast("Foto diunduh"); }, "image/jpeg", 0.92);
-  $("#bg").onclick = async (e) => { const c = document.createElement("canvas"); c.width = 480; c.height = 600; c.getContext("2d").drawImage(cvs, 0, 0, 480, 600); const p = { name: (me.name || "Tamu").slice(0, 40), caption: B.cap.trim().slice(0, 80), img: c.toDataURL("image/jpeg", 0.78) }; e.target.disabled = true; try { if (online) { await api("u_photos", p); netPhoto.unshift(p); } else if (!store.set(CKEY + "_booth", [p, ...photos()].slice(0, 8))) throw 0; chime(); toast("Fotomu dipajang di galeri!"); } catch { toast("Foto gagal disimpan."); e.target.disabled = false; } };
+  $("#bg").onclick = async (e) => { const c = document.createElement("canvas"); c.width = 480; c.height = 600; c.getContext("2d").drawImage(cvs, 0, 0, 480, 600); const p = { name: (me.name || "Tamu").slice(0, 40), caption: B.cap.trim().slice(0, 80), img: c.toDataURL("image/jpeg", 0.78) }; e.target.disabled = true; try { if (online) { await net.photo(p); netPhoto.unshift(p); } else if (!store.set(CKEY + "_booth", [p, ...photos()].slice(0, 8))) throw 0; chime(); toast("Fotomu dipajang di galeri!"); } catch { toast("Foto gagal disimpan."); e.target.disabled = false; } };
 }
 
 // ===================== ATUR UNDANGAN =====================
@@ -560,19 +590,19 @@ function setupView() {
   $("#sf").onsubmit = (e) => { e.preventDefault(); if (mr) return toast("Selesaikan rekaman dulu."); if (busyVoice) return toast("Tunggu sebentar, suara sedang dirapikan."); $$("[data-k]", body).forEach((i) => (d[i.dataset.k] = i.value.trim())); d.giftAccounts = [0, 1, 2].map((i) => ({ bank: $(`#gb${i}`).value.trim(), no: $(`#gn${i}`).value.trim(), name: $(`#ga${i}`).value.trim() })); const half = d.giftAccounts.some((a) => (a.bank || a.no || a.name) && !(a.bank && a.no && a.name)); if (half) return toast("Lengkapi bank, nomor, dan nama pemilik rekening."); d.giftAccounts = d.giftAccounts.filter((a) => a.no); const was = musicOn; Object.assign(cfg, d); save(); if (was) setMusic(true, true); close(); toast(online ? "Tersimpan. Tekan Publikasikan supaya tamu melihatnya." : "Tersimpan di perangkat ini."); };
 }
 $("#pub").onsubmit = async (e) => {
-  e.preventDefault(); const p = $("#pub input").value, b = $("#pub button"); b.disabled = true; b.textContent = "Mengirim…";
-  try { const ok = (await song.push(p)) && (await voice.push(p)) && (await api("rpc/simpan_undangan", { p_id: "utama", p_pass: p, p_data: Object.fromEntries(Object.keys(DEF).map((k) => [k, cfg[k]])) })); if (ok) { setDirty(false); toast("Terkirim. Semua tamu melihat versi ini."); } else { $("#pub input").value = ""; toast("Kata sandi salah."); } } catch { toast("Gagal mengirim. Cek internet dan pengaturan Supabase."); } b.disabled = false; b.textContent = "Publikasikan";
+  e.preventDefault(); const p = $("#pub input")?.value, b = $("#pub button"); b.disabled = true; b.textContent = "Mengirim…";
+  try { const ok = (await song.push(p)) && (await voice.push(p)) && (await net.save("utama", p, Object.fromEntries(Object.keys(DEF).map((k) => [k, cfg[k]])))); if (ok) { setDirty(false); toast("Terkirim. Semua tamu melihat versi ini."); } else if (INV) toast("Kunci tidak berlaku. Buka lagi lewat tab Undangan di Melda Hub."); else { $("#pub input").value = ""; toast("Kata sandi salah."); } } catch { toast("Gagal mengirim. Cek internet dan pengaturan Supabase."); } b.disabled = false; b.textContent = "Publikasikan";
 };
 
 // ===================== TAMU LAIN (24 jam) =====================
-function presence() { if (!online || !me.uid) return; me.px = me.x; me.py = me.y; api("rpc/simpan_tamu", { p_id: me.uid, p_name: me.name.slice(0, 40), p_char: me.id, p_greeting: (me.greet || "").slice(0, 60), p_x: Math.round(me.x), p_y: Math.round(me.y) }).catch(() => {}); }
+function presence() { if (!online || !me.uid) return; me.px = me.x; me.py = me.y; net.seat({ id: me.uid, name: me.name.slice(0, 40), char_id: me.id, greeting: (me.greet || "").slice(0, 60), x: Math.round(me.x), y: Math.round(me.y) }).catch(() => {}); }
 // Ucapan dan foto hanya diunduh saat menunya dibuka, supaya hemat kuota
-const loadWish = async () => { netWish = await api("u_wishes?select=name,status,message&order=id.desc&limit=60"); }, loadPhoto = async () => { netPhoto = await api("u_photos?select=name,caption,img&order=id.desc&limit=12"); };
+const loadWish = async () => { netWish = await net.wishes(); }, loadPhoto = async () => { netPhoto = await net.photos(); };
 async function crowd() {
-  const a = await api("u_guests?select=id,name,char_id,greeting,x,y&order=joined_at.desc&limit=14"), seen = new Set();
+  const a = await net.guests(), seen = new Set();
   a.forEach((u) => { if (u.id === me.uid || !GUESTS.some((c) => c.id === u.char_id)) return; seen.add(u.id); let o = others.get(u.id); if (!o) { o = new Actor(u.char_id, u.x, u.y, { real: true, speed: 80, dir: u.x > 700 ? -1 : 1 }); others.set(u.id, o); } Object.assign(o, { name: u.name, greet: u.greeting, id: u.char_id }); if (Math.hypot(o.x - u.x, o.y - u.y) > 12 && !o.path.length) o.go(u.x, u.y); }); [...others.keys()].forEach((k) => seen.has(k) || others.delete(k));
 }
-let beat = 0; if (online) { firstPull(); crowd().catch(() => {}); setInterval(() => { if (document.hidden) return; crowd().catch(() => {}); if (++beat % 4 === 0) pull().catch(() => {}); if (playing && Math.hypot(me.x - me.px, me.y - me.py) > 8) presence(); }, 20000); if (dirty) setDirty(true); }
+let beat = 0; if (online) { firstPull().then(() => { if (INV && admin && !version && !cfg.groomNick) open("atur"); }); crowd().catch(() => {}); setInterval(() => { if (document.hidden) return; crowd().catch(() => {}); if (++beat % 4 === 0) pull().catch(() => {}); if (playing && Math.hypot(me.x - me.px, me.y - me.py) > 8) presence(); }, 20000); if (dirty) setDirty(true); }
 
 sync(); requestAnimationFrame(frame);
 if (query.has("uji")) window.__uji = { me, cam, free, route, cfg, NPCS, open, endIntro, set zoom(v) { zoom = v; } };
