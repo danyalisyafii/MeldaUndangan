@@ -432,8 +432,6 @@ const LOKASI = {
       { b: 290, kaki: [[982,275],[1097,298],[1135,277]], p: [[983,275],[985,175],[980,159],[983,150],[994,145],[994,131],[1010,127],[1023,120],[1040,119],[1055,124],[1080,131],[1091,143],[1138,156],[1134,175],[1135,275],[1098,299]] },
       { b: 330, p: [[1138,224],[1153,215],[1180,216],[1184,223],[1184,256],[1170,261],[1183,326],[1180,328],[1164,270],[1163,332],[1159,332],[1158,273],[1138,325],[1134,324],[1153,261],[1138,256],[1145,249],[1140,240]] },
     ],
-    // mobil golf di lintasan lari; kurva = lengkung lintasan, tengah = titik terendahnya
-    lalu: { batas: [742, 822], jalur: [[804, 1]], zebra: [[668, 842]], kurva: 0.000232, tengah: 750, laju: [62, 74], jeda: [16, 28], jenis: [["golf", 158]] },
     tegak: [
       { g: "piala", x: 330, y: 486, w: 66, a: 0 }, { g: "balonpesta", x: 1212, y: 476, w: 66, a: 5 }, { g: "balonpesta", x: 944, y: 294, w: 54, a: 4, f: 2 },
       { g: "benderaemas", x: 478, y: 446, w: 96, a: 0, kibar: 3.4, balik: true }, { g: "benderaemas", x: 1030, y: 446, w: 96, a: 0, kibar: 3.4 },
@@ -465,7 +463,7 @@ const LOKASI = {
 
 const K = 1400 / 1500, TAU = Math.PI * 2, sk = (v) => (Array.isArray(v) ? v.map(sk) : typeof v === "number" ? v * K : v);
 // Ubah satu tempat ke ukuran dunia. Kunci yang bukan jarak (waktu, jenis, jumlah) dibiarkan.
-const TETAP = new Set(["t", "f", "n", "j", "g", "balik", "nama", "dalam", "besar", "miring", "sinar", "v", "m", "pusat", "jeda", "kurva"]);
+const TETAP = new Set(["t", "f", "n", "j", "g", "balik", "nama", "dalam", "besar", "miring", "sinar", "v", "m", "pusat", "jeda"]);
 const ubah = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, TETAP.has(k) ? v : k === "occ" || k === "gerak" || k === "tegak" ? v.map(ubah) : v && typeof v === "object" && !Array.isArray(v) ? ubah(v) : sk(v)]));
 const jadi = {}, ambil = (id) => (jadi[id] ||= ubah(LOKASI[id]));
 
@@ -701,7 +699,7 @@ function mesin(e) {
   // ---- Lalu lintas: kendaraan mendahulukan tamu yang menyeberang ----
   const REM = 130, GAS = 60;
   // Letak roda di gambar kendaraan: [x, y, jari-jari], semuanya dibagi lebar gambar
-  const RODA = { mobil: [[0.1988, 0.3862, 0.075], [0.8337, 0.3862, 0.075]], angkot: [[0.2469, 0.4738, 0.075], [0.7569, 0.4744, 0.075]], bus: [[0.2906, 0.4375, 0.0688], [0.7262, 0.4394, 0.0688]], truk: [[0.2575, 0.4625, 0.08], [0.775, 0.4619, 0.08]], golf: [[0.2375, 0.6831, 0.09], [0.9044, 0.6819, 0.09]] }, bundar = {};
+  const RODA = { mobil: [[0.1988, 0.3862, 0.075], [0.8337, 0.3862, 0.075]], angkot: [[0.2469, 0.4738, 0.075], [0.7569, 0.4744, 0.075]], bus: [[0.2906, 0.4375, 0.0688], [0.7262, 0.4394, 0.0688]], truk: [[0.2575, 0.4625, 0.08], [0.775, 0.4619, 0.08]] }, bundar = {};
   const roda = (n, i, m) => (bundar[n + i] ||= (() => { const [x, y, r] = RODA[n][i], W = m.naturalWidth, c = document.createElement("canvas"), k = (c.width = c.height = Math.ceil(r * W * 2)) / 2, q = c.getContext("2d"); q.beginPath(); q.arc(k, k, k - 0.5, 0, TAU); q.clip(); q.drawImage(m, k - x * W, k - y * W); c.addEventListener("contextlost", () => { delete bundar[n + i]; }); return c; })());
   const diJalan = (R, y) => y > R.batas[0] && y < R.batas[1];
   // Zebra yang akan diinjak orang ini dalam sekian jarak ke depan (-1 kalau tidak ada)
@@ -735,9 +733,8 @@ function mesin(e) {
   // Garis lantai benda yang letaknya miring: tinggi kakinya tepat di x (kaki = titik dari kiri ke kanan)
   const lantai = (o, x) => { const A = o.kaki; if (x <= A[0][0]) return A[0][1]; for (let i = 1; i < A.length; i++) if (x <= A[i][0]) return A[i - 1][1] + (A[i][1] - A[i - 1][1]) * (x - A[i - 1][0]) / (A[i][0] - A[i - 1][0]); return A[A.length - 1][1]; };
   const kendaraan = (L) => (L.lalu?.jalan || []).flatMap((J) => J.isi.map((k) => {
-    const m = gbr(k.g), h = ready(m) ? k.w * m.naturalHeight / m.naturalWidth : 0, x = J.arah > 0 ? k.s - k.w / 2 : 1400 - k.s + k.w / 2, R0 = L.lalu, jauh = x - (R0.tengah || 0), Y = J.y - (R0.kurva || 0) * jauh * jauh;      // jalan melengkung: makin jauh dari tengah makin naik
-    return { x, y: Y, w: k.w, h, f: () => { if (!h || !e.inView(x - k.w / 2, Y - h, k.w, h + 8)) return; g.fillStyle = "rgba(30,30,40,.26)"; g.beginPath(); g.ellipse(x, Y - 2, k.w * 0.49, 6, 0, 0, TAU); g.fill(); g.save(); g.translate(x, Y); g.rotate(-(R0.kurva || 0) * jauh * 0.8); g.scale(J.arah, 1);
-      if (k.g === "golf") { const o = img("tamu-jas"); if (ready(o)) g.drawImage(o, 721, 16, 238, 170, -k.w * 0.075 - 34, -h + k.w * 0.13, 68, 48.6); }      // sopirnya duduk di balik bodi
+    const m = gbr(k.g), h = ready(m) ? k.w * m.naturalHeight / m.naturalWidth : 0, x = J.arah > 0 ? k.s - k.w / 2 : 1400 - k.s + k.w / 2;
+    return { x, y: J.y, w: k.w, h, f: () => { if (!h || !e.inView(x - k.w / 2, J.y - h, k.w, h + 8)) return; g.fillStyle = "rgba(30,30,40,.26)"; g.beginPath(); g.ellipse(x, J.y - 2, k.w * 0.49, 6, 0, 0, TAU); g.fill(); g.save(); g.translate(x, J.y); g.scale(J.arah, 1);
       g.drawImage(m, -k.w / 2, -h - (k.v > 4 ? Math.abs(Math.sin(k.s * 0.12)) * 0.6 : 0), k.w, h);
       RODA[k.g]?.forEach(([a, b, r], i) => { const R = r * k.w; g.save(); g.translate(-k.w / 2 + a * k.w, -h + b * k.w); g.rotate(k.s / R); g.drawImage(roda(k.g, i, m), -R, -R, R * 2, R * 2); g.restore(); }); g.restore(); } };
   }));
