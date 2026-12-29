@@ -311,8 +311,9 @@ const POS = [0.5, 0.1, 1], dipajang = (o) => [o.bridePhoto, o.groomPhoto, ...o.p
 const potongan = (m, r, [px, py, z]) => { let w = m.naturalWidth, h = m.naturalHeight; if (w / h > r) w = h * r; else h = w / r; w /= z; h /= z; return [(m.naturalWidth - w) * px, (m.naturalHeight - h) * py, w, h]; };
 function easels() {
   const ps = dipajang(cfg); if (easels.d !== cfg.fotoPos || easels.n !== ps.length || ps.some((s, i) => s !== easels.s[i])) { easels.d = cfg.fotoPos; easels.n = ps.length; easels.s = ps; easels.p = ps.map((s) => posisi(cfg, s)); }
-  ps.forEach((s, i) => tempelFoto(g, pic(s), EASEL[i], easels.p[i], !V && (i === 1 || i === 4) ? "rgba(60,45,70,.2)" : "rgba(255,240,205,.08)"));
+  ps.forEach((_, i) => pasangFoto(i));
 }
+const pasangFoto = (i) => easels.s?.[i] && tempelFoto(g, pic(easels.s[i]), EASEL[i], easels.p[i], !V && (i === 1 || i === 4) ? "rgba(60,45,70,.2)" : "rgba(255,240,205,.08)");
 const sisi = ([x, y, x1, y1, x2, y2, x3, y3]) => (x3 ? [(x1 - x + x3 - x2) / 2, (y1 - y + y3 - y2) / 2, (x2 - x + x3 - x1) / 2, (y2 - y + y3 - y1) / 2] : [x1 - x, y1 - y, x2 - x, y2 - y]), banding = (q) => { const [a, b, c, d] = sisi(q); return Math.hypot(a, b) / Math.hypot(c, d); };
 // q = sudut kiri atas, kanan atas, kiri bawah, kanan bawah. Titik sesudahnya (kalau ada) = lekuk penjepit kayu di tepi atas
 function tempelFoto(g, m, q, pos, warna) {
@@ -387,7 +388,7 @@ function paint() {
     if (!o.kaki) return; const kena = L.filter(({ a }) => a && a.x > o.x - 14 && a.x < o.x + o.w + 14 && a.y > o.y && a.y - 92 * (V.besar || 1) < o.y + o.h), blk = kena.filter(({ a }) => a.y < mesin.lantai(o, a.x)); if (!blk.length) return;
     const b = Math.max(...blk.map((l) => l.a.y)) + 0.01; kena.forEach((l) => { if (!blk.includes(l) && l.b <= b) l.b = b + 0.01 + l.a.y * 1e-5; }); L.push({ b, f: () => o.c && g.drawImage(o.c, o.x, o.y, o.w, o.h) });
   });
-  (V ? V.occ : OCC).forEach((o) => { if (o.kaki) return; if (mobil.some((k) => k.y < o.b && k.x + k.w / 2 > o.x && k.x - k.w / 2 < o.x + o.w && k.y > o.y && k.y - k.h < o.y + o.h) || all.some((a) => a.y < o.b && a.x > o.x - 14 && a.x < o.x + o.w + 14 && a.y > o.y && a.y - 92 * (V?.besar || 1) < o.y + o.h)) L.push({ b: o.b, f: () => (o.c || (o.i && ready(o.i))) && g.drawImage(o.c || o.i, o.x, o.y, o.w, o.h) }); });
+  (V ? V.occ : OCC).forEach((o) => { if (o.kaki) return; if (mobil.some((k) => k.y < o.b && k.x + k.w / 2 > o.x && k.x - k.w / 2 < o.x + o.w && k.y > o.y && k.y - k.h < o.y + o.h) || all.some((a) => a.y < o.b && a.x > o.x - 14 && a.x < o.x + o.w + 14 && a.y > o.y && a.y - 92 * (V?.besar || 1) < o.y + o.h)) L.push({ b: o.b, f: () => { if (!o.c && !(o.i && ready(o.i))) return; g.drawImage(o.c || o.i, o.x, o.y, o.w, o.h); if (o.kanvas >= 0) pasangFoto(o.kanvas); } }); });      // potongan papan lukis berasal dari peta yang kosong, jadi fotonya dipasang lagi
   if (V) for (const [k, n] of [["pelaminan", dekorId], ["gapura", dekorId + "-gapura"]]) L.push({ b: V[k].y, f: () => mesin.dekor(n, V[k]) });
   V?.tegak?.forEach((o) => L.push({ b: o.y, f: () => mesin.tegak(o, calm ? 0 : T) }));
   L.sort((a, b) => a.b - b.b).forEach((l) => l.f());
