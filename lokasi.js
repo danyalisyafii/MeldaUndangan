@@ -415,11 +415,57 @@ const LOKASI = {
       { j: "kilau", x: 1130, y: 150, rx: 350, ry: 130, n: 22 }, { j: "kilau", x: 1440, y: 620, rx: 55, ry: 190, n: 8 }, { j: "sinar", x: 560, y: -40 },
     ],
   },
+  stadion: {
+    nama: "Stadion",
+    walk: [
+      [[322,324],[372,314],[420,290],[470,288],[520,274],[575,258],[600,226],[955,226],[976,286],[1096,308],[1140,338],[1165,342],[1195,312],[1290,384],[1282,446],[1394,558],[1458,556],[1436,592],[1396,630],[1328,662],[1200,702],[1000,726],[842,734],[662,734],[500,720],[350,700],[250,683],[152,643],[84,590],[48,545],[60,500],[104,462],[156,420],[210,372]],
+      [[668,726],[842,726],[842,838],[668,838]], [[612,834],[898,834],[898,844],[612,844]],
+    ],
+    block: [[1097,546,71,37],[1274,573,73,40],[985,663,79,44],[1165,653,78,44],[1160,326,26,8],[330,482,30,9],[1212,474,12,6],[944,292,12,6],[500,444,8,5],[1008,444,8,5],[556,490,16,6],[950,490,16,6]],
+    blockP: [[[597,328],[912,328],[988,420],[952,456],[838,480],[672,480],[557,456],[520,420]], [[311,676],[455,706],[505,662],[490,612],[322,618]], [[976,240],[976,280],[1097,304],[1140,280],[1140,240]]],
+    occ: [
+      { b: 577, p: [[1063,480],[1083,478],[1084,497],[1095,487],[1106,490],[1118,497],[1119,480],[1141,482],[1139,505],[1144,515],[1144,527],[1156,530],[1160,501],[1168,503],[1164,565],[1160,565],[1158,545],[1143,545],[1138,553],[1134,580],[1129,578],[1126,562],[1111,561],[1108,576],[1104,576],[1103,567],[1078,567],[1074,581],[1070,581],[1068,565],[1057,563],[1056,576],[1052,576],[1053,538],[1039,540],[1036,557],[1031,558],[1028,500],[1039,496],[1043,525],[1052,525],[1053,512],[1064,501]] },
+      { b: 609, p: [[1235,508],[1258,506],[1258,527],[1265,525],[1265,517],[1285,517],[1288,527],[1295,526],[1294,508],[1318,512],[1315,531],[1322,540],[1322,560],[1335,560],[1340,530],[1348,533],[1343,596],[1338,596],[1336,576],[1321,575],[1319,610],[1314,611],[1311,592],[1292,591],[1290,603],[1285,600],[1259,600],[1258,614],[1253,613],[1251,595],[1238,593],[1236,605],[1232,605],[1233,590],[1226,590],[1225,570],[1213,569],[1210,588],[1205,588],[1207,557],[1202,528],[1213,523],[1218,553],[1226,553],[1228,538],[1237,528]] },
+      { b: 702, p: [[943,593],[966,589],[968,612],[974,610],[973,603],[995,603],[998,611],[1008,613],[1008,591],[1033,593],[1030,620],[1037,630],[1036,645],[1049,645],[1052,611],[1063,615],[1056,685],[1051,685],[1050,661],[1033,660],[1033,705],[1028,705],[1025,686],[1011,685],[1009,709],[1004,709],[1002,692],[975,693],[970,688],[964,708],[959,708],[958,687],[943,685],[942,703],[937,703],[938,664],[922,665],[918,685],[913,685],[915,652],[907,616],[918,611],[923,645],[936,645],[936,627],[945,618]] },
+      { b: 694, p: [[1126,583],[1149,579],[1152,597],[1158,592],[1176,592],[1179,601],[1190,603],[1189,581],[1212,586],[1209,607],[1216,622],[1215,642],[1228,642],[1233,613],[1243,612],[1238,657],[1232,682],[1228,681],[1226,660],[1214,662],[1208,675],[1199,676],[1197,695],[1193,695],[1190,676],[1179,675],[1176,698],[1172,698],[1171,677],[1148,680],[1145,672],[1135,675],[1134,694],[1129,694],[1127,673],[1115,672],[1114,687],[1109,687],[1110,648],[1098,642],[1096,663],[1091,663],[1094,632],[1088,601],[1100,595],[1106,627],[1113,626],[1115,612],[1128,603]] },
+      { b: 690, kaki: [[314,672],[452,702],[502,662]], p: [[314,672],[320,622],[336,616],[336,595],[353,586],[366,592],[366,572],[383,564],[401,565],[407,572],[407,582],[423,578],[438,576],[446,583],[446,595],[455,591],[473,591],[480,597],[480,614],[494,616],[502,661],[484,672],[465,697],[456,702],[448,695],[420,690],[390,687],[360,678],[320,680]] },
+      { b: 290, kaki: [[982,275],[1097,298],[1135,277]], p: [[983,275],[985,175],[980,159],[983,150],[994,145],[994,131],[1010,127],[1023,120],[1040,119],[1055,124],[1080,131],[1091,143],[1138,156],[1134,175],[1135,275],[1098,299]] },
+      { b: 330, p: [[1138,224],[1153,215],[1180,216],[1184,223],[1184,256],[1170,261],[1183,326],[1180,328],[1164,270],[1163,332],[1159,332],[1158,273],[1138,325],[1134,324],[1153,261],[1138,256],[1145,249],[1140,240]] },
+    ],
+    // mobil golf di lintasan lari; kurva = lengkung lintasan, tengah = titik terendahnya
+    lalu: { batas: [742, 822], jalur: [[804, 1]], zebra: [[668, 842]], kurva: 0.000232, tengah: 750, laju: [62, 74], jeda: [16, 28], jenis: [["golf", 158]] },
+    tegak: [
+      { g: "piala", x: 330, y: 486, w: 66, a: 0 }, { g: "balonpesta", x: 1212, y: 476, w: 66, a: 5 }, { g: "balonpesta", x: 944, y: 294, w: 54, a: 4, f: 2 },
+      { g: "benderaemas", x: 478, y: 446, w: 96, a: 0, kibar: 3.4, balik: true }, { g: "benderaemas", x: 1030, y: 446, w: 96, a: 0, kibar: 3.4 },
+      { g: "konfeti", x: 556, y: 494, w: 50, a: 0 }, { g: "konfeti", x: 950, y: 494, w: 50, a: 0, balik: true },
+    ],
+    spots: { mempelai: [752,268,752,502], jadwal: [330,386,378,506], lokasi: [1212,366,1184,500], galeri: [444,150,450,322], photobooth: [1040,106,1040,318], hadiah: [408,552,528,694], rsvp: [752,540,752,718] },
+    easel: [[316,223.5,352,215,325,278,361,268],[369,207,403,200,379,260,413,251],[421,194,457,187,430,244,465,236],[475,183,510,177,483,232,517,225],[530,174,565,169,536,220,571,214]],
+    npc: [[600,560],[1040,340],[880,520],[260,560],[560,300]],
+    roam: [[450,320],[560,290],[640,280],[860,280],[1040,325],[1200,360],[1140,395],[1040,400],[420,395],[260,395],[180,460],[120,540],[240,560],[450,520],[600,560],[560,640],[230,650],[600,700],[752,540],[752,620],[752,700],[880,610],[880,520],[990,520],[1180,500],[1320,520],[1360,610],[1080,610],[900,722]],
+    flies: [[220,500],[480,560],[1300,640],[900,360],[540,690],[1190,600]],
+    datang: [752,840], masuk: [752,610],
+    mempelai: [[728,409],[778,411]], papan: [752,432],
+    pelaminan: { x: 752, y: 398, w: 290 }, gapura: { x: 752, y: 746, w: 262 },
+    sampul: [502,176,500,277.5],
+    sentuh: [[296,406,364,490, "🏆 Juara satu di hatimu!", [380,500]], [1284,398,1468,554, "🍰 Hidangannya sudah siap, silakan!", [1300,500]], [530,436,582,496, "🎉 Siap-siap, konfetinya meletus!", [560,520]], [926,436,980,496, "🎉 Siap-siap, konfetinya meletus!", [946,520]]],
+    gerak: [
+      { j: "terapung", g: "zeppelin", w: 190, y: 66, t: 70, f: 26 },
+      { j: "guling", g: "bolakaki", w: 19, a: [190,560], b: [420,545] }, { j: "guling", g: "bolakaki", w: 17, a: [1030,484], b: [1090,470] },
+      { j: "ayam", g: "gereja", w: 17, a: [560,610], b: [630,606] }, { j: "ayam", g: "gereja", w: 17, a: [1240,660], b: [1300,640] },
+      ...[[200,440,0],[560,350,1.4],[1130,360,2.3],[600,680,3.1]].map(([x, y, f]) => ({ j: "kupu", g: "kupu", w: 17, x, y, f })),
+      { j: "drone", g: "drone", w: 78, x: 750, y: 190, rx: 430, ry: 46 },
+      { j: "letup", x: 581, y: 470, t: 9, f: 0, arah: 1 }, { j: "letup", x: 925, y: 470, t: 9, f: 0, arah: -1 },
+      { j: "terbang", g: ["merpati1", "merpati2"], w: 32, y: 120, t: 32, f: 3 },
+      // kilat kamera di tribun
+      { j: "kilau", x: 380, y: 100, rx: 360, ry: 70, n: 14 }, { j: "kilau", x: 1130, y: 100, rx: 360, ry: 70, n: 14 }, { j: "kilau", x: 750, y: 520, rx: 640, ry: 170, n: 10 }, { j: "sinar", x: 560, y: -40 },
+    ],
+  },
 };
 
 const K = 1400 / 1500, TAU = Math.PI * 2, sk = (v) => (Array.isArray(v) ? v.map(sk) : typeof v === "number" ? v * K : v);
 // Ubah satu tempat ke ukuran dunia. Kunci yang bukan jarak (waktu, jenis, jumlah) dibiarkan.
-const TETAP = new Set(["t", "f", "n", "j", "g", "balik", "nama", "dalam", "besar", "miring", "sinar", "v", "m", "pusat", "jeda"]);
+const TETAP = new Set(["t", "f", "n", "j", "g", "balik", "nama", "dalam", "besar", "miring", "sinar", "v", "m", "pusat", "jeda", "kurva"]);
 const ubah = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, TETAP.has(k) ? v : k === "occ" || k === "gerak" || k === "tegak" ? v.map(ubah) : v && typeof v === "object" && !Array.isArray(v) ? ubah(v) : sk(v)]));
 const jadi = {}, ambil = (id) => (jadi[id] ||= ubah(LOKASI[id]));
 
@@ -563,6 +609,11 @@ function mesin(e) {
       const m = gbr(o.g); if (!ready(m)) return; const a = T * 0.13 + o.f, x = o.x + Math.cos(a) * o.rx, y = o.y + Math.sin(a) * o.ry, h = o.w * m.naturalHeight / m.naturalWidth, kayuh = Math.sin(T * 2.2); if (!e.inView(x - o.w, y - o.w, o.w * 2, o.w * 2)) return;
       g.save(); g.fillStyle = "rgba(10,80,100,.2)"; g.beginPath(); g.ellipse(x + 7, y + 10, o.w * 0.4, o.w * 0.3, 0, 0, TAU); g.fill(); g.translate(x, y); g.rotate(Math.atan2(Math.cos(a) * o.ry, -Math.sin(a) * o.rx) + kayuh * 0.05); g.scale(1 + kayuh * 0.03, 1 - kayuh * 0.07); g.globalAlpha = 0.82; g.drawImage(m, -o.w / 2, -h / 2, o.w, h); g.restore();
     },
+    // balon udara melintas pelan dari kiri ke kanan
+    terapung(o, T) {
+      const m = gbr(o.g); if (!ready(m)) return; const k = ((T + o.f) / o.t) % 1, h = o.w * m.naturalHeight / m.naturalWidth, x = -o.w + k * (1400 + o.w * 2), y = o.y + Math.sin(T * 0.5) * 5; if (!e.inView(x - o.w, y - h, o.w * 2, h * 2)) return;
+      g.save(); g.translate(x, y); g.rotate(Math.sin(T * 0.37) * 0.03); g.drawImage(m, -o.w / 2, -h / 2, o.w, h); g.restore();
+    },
     // bola bergulir bolak-balik tertiup angin
     guling(o, T) {
       const m = gbr(o.g); if (!ready(m)) return; const k = 0.5 - 0.5 * Math.cos(T * 0.5 + 0.6 * Math.sin(T * 0.31)), X = o.b[0] - o.a[0], x = o.a[0] + X * k, y = o.a[1] + (o.b[1] - o.a[1]) * k; g.fillStyle = "rgba(60,40,20,.2)"; g.beginPath(); g.ellipse(x + 2, y, o.w * 0.46, o.w * 0.14, 0, 0, TAU); g.fill();
@@ -580,6 +631,19 @@ function mesin(e) {
       const m = gbr(o.g); if (!ready(m)) return; const q = (t) => ({ x: o.a[0] + (o.b[0] - o.a[0]) * t, y: o.a[1] + (o.b[1] - o.a[1]) * t + o.turun * 4 * t * (1 - t) + Math.sin(T * 1.1) * 1.2 * Math.sin(t * Math.PI) }), h = o.w * m.naturalHeight / m.naturalWidth;
       g.strokeStyle = "rgba(90,60,30,.8)"; g.lineWidth = 1; g.beginPath(); for (let i = 0; i <= 20; i++) { const a = q(i / 20); i ? g.lineTo(a.x, a.y) : g.moveTo(a.x, a.y); } g.stroke();
       for (let i = 1; i <= o.n; i++) { const a = q(i / (o.n + 1)); g.save(); g.translate(a.x, a.y); g.rotate(Math.sin(T * 1.6 + i * 1.3) * 0.13); g.drawImage(m, -o.w / 2, 0, o.w, h); g.restore(); }
+    },
+    // drone kamera: melayang mengitari acara, baling-balingnya berputar
+    drone(o, T) {
+      const m = gbr(o.g); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth, x = o.x + Math.sin(T * 0.13) * o.rx, y = o.y + Math.sin(T * 0.29) * o.ry + Math.sin(T * 1.7) * 2; if (!e.inView(x - o.w, y - o.w, o.w * 2, o.w * 2)) return;
+      g.save(); g.translate(x, y); g.rotate(Math.cos(T * 0.13) * 0.09); g.drawImage(m, -o.w / 2, -h / 2, o.w, h);
+      [[0.233, 0.07], [0.762, 0.07], [0.15, 0.47], [0.85, 0.47]].forEach(([u, v], i) => { const c = Math.abs(Math.cos(T * 23 + i)); g.fillStyle = "rgba(255,255,255,.3)"; g.beginPath(); g.ellipse((u - 0.5) * o.w, (v - 0.5) * h, o.w * 0.15, o.w * 0.026, 0, 0, TAU); g.fill(); g.strokeStyle = "rgba(90,95,105,.6)"; g.lineWidth = 1.1; g.beginPath(); g.moveTo((u - 0.5 - 0.14 * c) * o.w, (v - 0.5) * h); g.lineTo((u - 0.5 + 0.14 * c) * o.w, (v - 0.5) * h); g.stroke(); });
+      if (Math.sin(T * 4) > 0) { g.fillStyle = "#ff3b3b"; g.beginPath(); g.arc(0, h * 0.02, 1.5, 0, TAU); g.fill(); } g.restore();
+    },
+    // konfeti menyembur dari corongnya tiap t detik
+    letup(o, T) {
+      const s = (T + o.f) % o.t, n = Math.floor((T + o.f) / o.t); if (s > 3.4 || !e.inView(o.x - 130, o.y - 170, 260, 240)) return; g.save();
+      for (let i = 0; i < 34; i++) { const z = (v) => Math.abs(Math.sin((i * 7.1 + n * 3.3 + o.x) * v) * 43758.5) % 1, u = s - z(3.1) * 0.25; if (u < 0) continue; const vx = o.arah * (12 + z(12.98) * 88), vy = 95 + z(78.23) * 95, d = 1 - Math.exp(-u * 1.8), x = o.x + vx * d + Math.sin(u * 4 + i) * 4, y = o.y - vy * d + 24 * u * u; g.globalAlpha = Math.min(1, (3.4 - s) * 1.6); g.fillStyle = ["#e23a4b", "#ffd66b", "#4fc3b0", "#f08ab0", "#fff"][i % 5]; g.save(); g.translate(x, y); g.rotate(u * (3 + z(5.7) * 5)); g.scale(1, Math.abs(Math.cos(u * 6 + i))); g.fillRect(-2.6, -1.7, 5.2, 3.4); g.restore(); }
+      g.restore();
     },
     // daun gugur: turun pelan sambil berayun dan berputar
     gugur(o, T) {
@@ -622,6 +686,10 @@ function mesin(e) {
   const tegak = (o, T) => {
     const m = gbr(o.g); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth, n = o.a ? 18 : 1, sh = m.naturalHeight / n, dh = h / n;
     if (o.pohon) return kelapa(o, T, m, h);
+    if (o.kibar || o.balik) {      // bendera: tiangnya diam, kainnya berkibar; balik = dicerminkan
+      const N = o.kibar ? 26 : 1, W = m.naturalWidth, H = m.naturalHeight, u0 = 0.27; g.fillStyle = "rgba(60,40,20,.18)"; g.beginPath(); g.ellipse(o.x + (o.kibar ? (o.balik ? 1 : -1) * o.w * 0.22 : 0), o.y - 1, o.w * 0.16, o.w * 0.05, 0, 0, TAU); g.fill();
+      g.save(); g.translate(o.x, o.y - h); if (o.balik) g.scale(-1, 1); for (let k = 0; k < N; k++) { const u = (k + 0.5) / N, d = o.kibar ? o.kibar * Math.min(1, Math.max(0, u - u0) * 1.9) * Math.sin(T * 3.2 - u * 7 + (o.f || 0)) : 0; g.drawImage(m, k * W / N, 0, W / N, H, -o.w / 2 + k * o.w / N, d, o.w / N + (N > 1 ? 0.35 : 0), h); } g.restore(); return;
+    }
     if (!o.jemur) { g.fillStyle = "rgba(60,40,20,.18)"; g.beginPath(); g.ellipse(o.x, o.y - 1, o.w * 0.36, o.w * 0.09, 0, 0, TAU); g.fill(); }
     if (o.jemur) {      // jemuran: tiangnya diam, hanya kainnya yang tertiup angin
       const W = m.naturalWidth, H = m.naturalHeight, X = o.x - o.w / 2, Y = o.y - h, t = 0.09, N = 24; for (const u of [0, 1 - t]) g.drawImage(m, u * W, 0, t * W, H, X + u * o.w, Y, t * o.w, h);
@@ -633,7 +701,7 @@ function mesin(e) {
   // ---- Lalu lintas: kendaraan mendahulukan tamu yang menyeberang ----
   const REM = 130, GAS = 60;
   // Letak roda di gambar kendaraan: [x, y, jari-jari], semuanya dibagi lebar gambar
-  const RODA = { mobil: [[0.1988, 0.3862, 0.075], [0.8337, 0.3862, 0.075]], angkot: [[0.2469, 0.4738, 0.075], [0.7569, 0.4744, 0.075]], bus: [[0.2906, 0.4375, 0.0688], [0.7262, 0.4394, 0.0688]], truk: [[0.2575, 0.4625, 0.08], [0.775, 0.4619, 0.08]] }, bundar = {};
+  const RODA = { mobil: [[0.1988, 0.3862, 0.075], [0.8337, 0.3862, 0.075]], angkot: [[0.2469, 0.4738, 0.075], [0.7569, 0.4744, 0.075]], bus: [[0.2906, 0.4375, 0.0688], [0.7262, 0.4394, 0.0688]], truk: [[0.2575, 0.4625, 0.08], [0.775, 0.4619, 0.08]], golf: [[0.2375, 0.6831, 0.09], [0.9044, 0.6819, 0.09]] }, bundar = {};
   const roda = (n, i, m) => (bundar[n + i] ||= (() => { const [x, y, r] = RODA[n][i], W = m.naturalWidth, c = document.createElement("canvas"), k = (c.width = c.height = Math.ceil(r * W * 2)) / 2, q = c.getContext("2d"); q.beginPath(); q.arc(k, k, k - 0.5, 0, TAU); q.clip(); q.drawImage(m, k - x * W, k - y * W); c.addEventListener("contextlost", () => { delete bundar[n + i]; }); return c; })());
   const diJalan = (R, y) => y > R.batas[0] && y < R.batas[1];
   // Zebra yang akan diinjak orang ini dalam sekian jarak ke depan (-1 kalau tidak ada)
@@ -667,8 +735,10 @@ function mesin(e) {
   // Garis lantai benda yang letaknya miring: tinggi kakinya tepat di x (kaki = titik dari kiri ke kanan)
   const lantai = (o, x) => { const A = o.kaki; if (x <= A[0][0]) return A[0][1]; for (let i = 1; i < A.length; i++) if (x <= A[i][0]) return A[i - 1][1] + (A[i][1] - A[i - 1][1]) * (x - A[i - 1][0]) / (A[i][0] - A[i - 1][0]); return A[A.length - 1][1]; };
   const kendaraan = (L) => (L.lalu?.jalan || []).flatMap((J) => J.isi.map((k) => {
-    const m = gbr(k.g), h = ready(m) ? k.w * m.naturalHeight / m.naturalWidth : 0, x = J.arah > 0 ? k.s - k.w / 2 : 1400 - k.s + k.w / 2;
-    return { x, y: J.y, w: k.w, h, f: () => { if (!h || !e.inView(x - k.w / 2, J.y - h, k.w, h + 8)) return; g.fillStyle = "rgba(30,30,40,.26)"; g.beginPath(); g.ellipse(x, J.y - 2, k.w * 0.49, 6, 0, 0, TAU); g.fill(); g.save(); g.translate(x, J.y); g.scale(J.arah, 1); g.drawImage(m, -k.w / 2, -h - (k.v > 4 ? Math.abs(Math.sin(k.s * 0.12)) * 0.6 : 0), k.w, h);
+    const m = gbr(k.g), h = ready(m) ? k.w * m.naturalHeight / m.naturalWidth : 0, x = J.arah > 0 ? k.s - k.w / 2 : 1400 - k.s + k.w / 2, R0 = L.lalu, jauh = x - (R0.tengah || 0), Y = J.y - (R0.kurva || 0) * jauh * jauh;      // jalan melengkung: makin jauh dari tengah makin naik
+    return { x, y: Y, w: k.w, h, f: () => { if (!h || !e.inView(x - k.w / 2, Y - h, k.w, h + 8)) return; g.fillStyle = "rgba(30,30,40,.26)"; g.beginPath(); g.ellipse(x, Y - 2, k.w * 0.49, 6, 0, 0, TAU); g.fill(); g.save(); g.translate(x, Y); g.rotate(-(R0.kurva || 0) * jauh * 0.8); g.scale(J.arah, 1);
+      if (k.g === "golf") { const o = img("tamu-jas"); if (ready(o)) g.drawImage(o, 721, 16, 238, 170, -k.w * 0.075 - 34, -h + k.w * 0.13, 68, 48.6); }      // sopirnya duduk di balik bodi
+      g.drawImage(m, -k.w / 2, -h - (k.v > 4 ? Math.abs(Math.sin(k.s * 0.12)) * 0.6 : 0), k.w, h);
       RODA[k.g]?.forEach(([a, b, r], i) => { const R = r * k.w; g.save(); g.translate(-k.w / 2 + a * k.w, -h + b * k.w); g.rotate(k.s / R); g.drawImage(roda(k.g, i, m), -R, -R, R * 2, R * 2); g.restore(); }); g.restore(); } };
   }));
   return { lantai, lalin, tahan, tepi, kendaraan, diJalan: (L, y) => Boolean(L?.lalu) && diJalan(L.lalu, y), bawah: jalan(BAWAH), atas: jalan(ATAS), dekor, tegak, potong: (o) => { const b = kotak(o.p); Object.assign(o, b); simpan(o, potong({ ...b, p: o.p }, 0)); return o; }, lupa: (L) => { L.gerak.forEach((o) => { o.c = o.lbr = null; }); L.occ.forEach((o) => { o.c = null; }); L.tegak?.forEach((o) => { o.q = o.tmp = null; }); for (const k in bundar) delete bundar[k]; } };
