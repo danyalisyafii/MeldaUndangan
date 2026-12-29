@@ -393,7 +393,10 @@ function paint() {
   L.sort((a, b) => a.b - b.b).forEach((l) => l.f());
   fountain(); if (V) mesin.atas(V, T, lowQ, calm);
   // kupu-kupu & kelopak
-  if (!V?.dalam) flies.forEach((f) => { const x = f.x + Math.sin(T * 0.6 + f.p) * 46 + Math.sin(T * 1.7 + f.p) * 9, y = f.y + Math.cos(T * 0.8 + f.p) * 18, w = Math.abs(Math.sin(T * 13 + f.p)) * 4.4 + 0.8; g.fillStyle = f.c; g.beginPath(); g.ellipse(x - w * 0.8, y, w, 3.8, 0.5, 0, TAU); g.ellipse(x + w * 0.8, y, w, 3.8, -0.5, 0, TAU); g.fill(); g.fillStyle = "#3a231b"; g.fillRect(x - 0.6, y - 3, 1.2, 6); });
+  if (!V?.dalam) flies.forEach((f) => { const x = f.x + Math.sin(T * 0.6 + f.p) * 46 + Math.sin(T * 1.7 + f.p) * 9, y = f.y + Math.cos(T * 0.8 + f.p) * 18, w = 0.3 + 0.7 * Math.abs(Math.sin(T * 9 + f.p));
+    g.save(); g.translate(x, y); g.rotate(0.35 * Math.sin(T * 0.9 + f.p)); g.lineWidth = 0.7; g.strokeStyle = "#4a2c22";
+    for (const s of [-1, 1]) { g.save(); g.scale(s * w, 1); g.fillStyle = f.c; g.beginPath(); g.moveTo(0, -0.5); g.bezierCurveTo(1.5, -7.5, 8.5, -8.5, 8, -4); g.bezierCurveTo(7.7, -1.2, 4, 0.4, 0, 0.6); g.bezierCurveTo(4.5, 0.4, 6.8, 2.4, 5.4, 5); g.bezierCurveTo(4, 7, 1, 4.6, 0, 1.6); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.arc(6, -4.6, 0.9, 0, TAU); g.arc(3.9, 3.6, 0.7, 0, TAU); g.fill(); g.restore(); }
+    g.fillStyle = "#4a2c22"; g.beginPath(); g.ellipse(0, 0, 0.8, 3.4, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(0, -3); g.quadraticCurveTo(-0.6, -5.4, -2.2, -6.2); g.moveTo(0, -3); g.quadraticCurveTo(0.6, -5.4, 2.2, -6.2); g.stroke(); g.restore(); });
   petals.concat(burst).forEach((p) => { g.fillStyle = p.c; g.globalAlpha = p.l === undefined ? 0.9 : Math.min(1, p.l); g.beginPath(); g.ellipse(p.x, p.y, 3, 1.7, p.r + T * 1.4, 0, TAU); g.fill(); }); g.globalAlpha = 1;
   if (intro && !intro.walk) return;
   // nama & papan
