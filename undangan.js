@@ -154,7 +154,7 @@ function shadowOf(id) {           // siluet untuk bayangan
 
 // ===================== PETA =====================
 const W = 1400, H = 787.5, small = Math.min(innerWidth, innerHeight) < 700;
-let mapImg = null, V = null;      // V: tempat selain taman (lokasi.js)
+let mapImg = null, tutupImg = null, V = null;      // V: tempat selain taman (lokasi.js)
 const OCC = [{"n":"air","x":585.84,"y":335.64,"w":231.05,"h":203.71,"b":505},{"n":"lampuL","x":269.34,"y":239.94,"w":55.37,"h":136.72,"b":358},{"n":"lampuR","x":1072.56,"y":239.94,"w":55.37,"h":136.72,"b":358},{"n":"lampu3","x":523.63,"y":583.79,"w":58.11,"h":164.06,"b":729},{"n":"lampu4","x":817.58,"y":583.79,"w":58.11,"h":164.06,"b":729},{"n":"pot1","x":472.36,"y":442.97,"w":66.99,"h":82.03,"b":507},{"n":"pot2","x":576.95,"y":504.49,"w":66.99,"h":84.08,"b":570},{"n":"pot3","x":757.42,"y":504.49,"w":66.31,"h":84.08,"b":570},{"n":"pot4","x":857.91,"y":442.97,"w":65.62,"h":82.03,"b":506},{"n":"top1","x":553.71,"y":563.96,"w":71.78,"h":117.58,"b":662},{"n":"top2","x":775.88,"y":563.96,"w":71.78,"h":117.58,"b":662},{"n":"potL","x":307.62,"y":359.57,"w":66.31,"h":88.18,"b":430},{"n":"potR","x":1023.34,"y":361.62,"w":64.26,"h":88.87,"b":432},{"n":"kamera","x":1087.6,"y":165.43,"w":73.83,"h":110.06,"b":257},{"n":"meja1","x":887.99,"y":431.35,"w":157.91,"h":120.31,"b":520},{"n":"meja2","x":983.69,"y":481.93,"w":151.76,"h":119.63,"b":574},{"n":"meja3","x":817.58,"y":511.33,"w":153.12,"h":118.26,"b":598},{"n":"meja4","x":933.79,"y":558.5,"w":159.96,"h":123.05,"b":650},{"n":"meja5","x":1093.75,"y":533.89,"w":153.81,"h":115.53,"b":618},{"n":"kado","x":301.46,"y":378.71,"w":116.21,"h":127.83,"b":485},{"n":"tali","x":297.36,"y":485.35,"w":94.34,"h":114.16,"b":583},{"n":"gapura","x":593.36,"y":525.68,"w":238.57,"h":222.85,"b":722},{"n":"jembatan","x":235.84,"y":575.59,"w":151.76,"h":138.09,"b":706}];
 const TREE = [{"n":"p1","x":0,"y":0,"w":193.0,"h":186.0},{"n":"p2","x":205,"y":0,"w":220.0,"h":128.0},{"n":"p3","x":138,"y":0,"w":104.0,"h":78.0},{"n":"p4","x":410,"y":0,"w":100.0,"h":72.0},{"n":"p5","x":979,"y":0,"w":212.0,"h":123.0},{"n":"p6","x":1220,"y":0,"w":180.0,"h":176.0},{"n":"p7","x":1290,"y":232,"w":110.0,"h":136.0},{"n":"p8","x":0,"y":248,"w":100.0,"h":144.0},{"n":"p9","x":0,"y":518,"w":108.0,"h":148.0},{"n":"c1","x":406,"y":68,"w":42.0,"h":108.0},{"n":"c2","x":484,"y":32,"w":52.0,"h":128.0},{"n":"c3","x":860,"y":30,"w":60.0,"h":124.0},{"n":"c4","x":951,"y":68,"w":42.0,"h":108.0},{"n":"s1","x":93,"y":726,"w":184.0,"h":61.0}];
 TREE.forEach((t, i) => { t.p = i * 1.7; t.a = t.n[0] === "c" ? 2.2 : t.n[0] === "s" ? 1.3 : t.n === "p9" ? 5 : 3.4; });
@@ -302,7 +302,7 @@ function nature() {
   });
 }
 // Foto mempelai di papan lukis galeri
-const EASEL = [[290, 136.5, 317.5, 140, 285.5, 177], [141, 163, 166, 154.5, 149, 203.5], [207, 150.5, 243.5, 143.5, 210, 176], [341, 157.5, 358, 162, 335, 190.5], [108, 195.5, 128, 186, 117.5, 236]];
+const EASEL = [[287.9, 134.4, 317.3, 138.8, 282.6, 176.4, 312.7, 181.7], [140.1, 162, 167.1, 152.9, 149.1, 204.6, 175.7, 195], [206.5, 149.9, 240.1, 143, 209.4, 176, 244.4, 169.3], [339.7, 158.4, 357.1, 163.6, 334, 189, 351.5, 194.6], [106.6, 194.6, 129.4, 183.8, 116.9, 237.6, 139.1, 225.1]];
 const pics = new Map(), pic = (s) => { if (!pics.has(s)) { const i = new Image(); i.src = s; pics.set(s, i); } return pics.get(s); };
 // Posisi tiap foto di kanvas: [geser mendatar 0-1, geser tegak 0-1, zoom], dikenali dari sidik pendek isi fotonya
 const sidik = (s) => { let h = 7; for (let i = 0; i < s.length; i += 1 + (s.length >> 9)) h = (h * 31 + s.charCodeAt(i)) >>> 0; return "f" + h.toString(36) + s.length.toString(36); };
@@ -314,10 +314,11 @@ function easels() {
   ps.forEach((s, i) => tempelFoto(g, pic(s), EASEL[i], easels.p[i], !V && (i === 1 || i === 4) ? "rgba(60,45,70,.2)" : "rgba(255,240,205,.08)"));
 }
 const sisi = ([x, y, x1, y1, x2, y2, x3, y3]) => (x3 ? [(x1 - x + x3 - x2) / 2, (y1 - y + y3 - y2) / 2, (x2 - x + x3 - x1) / 2, (y2 - y + y3 - y1) / 2] : [x1 - x, y1 - y, x2 - x, y2 - y]), banding = (q) => { const [a, b, c, d] = sisi(q); return Math.hypot(a, b) / Math.hypot(c, d); };
+// q = sudut kiri atas, kanan atas, kiri bawah, kanan bawah. Titik sesudahnya (kalau ada) = lekuk penjepit kayu di tepi atas
 function tempelFoto(g, m, q, pos, warna) {
     if (!ready(m)) return; let [x, y, x1, y1, x2, y2, x3, y3] = q; g.save();
     // empat sudut: foto dipotong tepat di kanvas, lalu ditempel dengan kemiringan rata-rata sisinya, sedikit dilebihkan
-    if (x3) { g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.lineTo(x3, y3); g.lineTo(x2, y2); g.closePath(); g.clip(); const cx = (x + x1 + x2 + x3) / 4, cy = (y + y1 + y2 + y3) / 4, a = (x1 - x + x3 - x2) * 0.265, b = (y1 - y + y3 - y2) * 0.265, c = (x2 - x + x3 - x1) * 0.265, d = (y2 - y + y3 - y1) * 0.265; x = cx - a - c; y = cy - b - d; x1 = cx + a - c; y1 = cy + b - d; x2 = cx - a + c; y2 = cy - b + d; }
+    if (x3) { g.beginPath(); g.moveTo(x, y); for (let i = 8; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); g.lineTo(x1, y1); g.lineTo(x3, y3); g.lineTo(x2, y2); g.closePath(); g.clip(); const cx = (x + x1 + x2 + x3) / 4, cy = (y + y1 + y2 + y3) / 4, a = (x1 - x + x3 - x2) * 0.265, b = (y1 - y + y3 - y2) * 0.265, c = (x2 - x + x3 - x1) * 0.265, d = (y2 - y + y3 - y1) * 0.265; x = cx - a - c; y = cy - b - d; x1 = cx + a - c; y1 = cy + b - d; x2 = cx - a + c; y2 = cy - b + d; }
     const [sx, sy, w, h] = potongan(m, Math.hypot(x1 - x, y1 - y) / Math.hypot(x2 - x, y2 - y), pos);
     g.transform(x1 - x, y1 - y, x2 - x, y2 - y, x, y); g.drawImage(m, sx, sy, w, h, 0, 0, 1, 1); g.fillStyle = warna; g.fillRect(0, 0, 1, 1); g.restore();
 }
@@ -433,7 +434,7 @@ $("#zIn").onclick = () => { zoom = clamp(zoom * 1.25, 1, 3.4); }; $("#zOut").onc
 $$(".emo button").forEach((b) => (b.onclick = () => { me.say(b.dataset.e, 2.4); blip(780); if (b.dataset.e.startsWith("🎉")) shower(me.x, me.y - 70, 40, 60); NPCS.forEach((n) => { if (Math.hypot(n.x - me.x, n.y - me.y) < 150) n.say("Halo! 😊", 2.4); }); }));
 
 // ===================== TEMPAT & DEKOR =====================
-const LT = window.LATAR || { LOKASI: { taman: { nama: "Taman Bunga" } }, DEKOR: {}, mesin: () => ({}) }, mesin = LT.mesin({ g, img, ready, inView, map: () => mapImg, hilang: () => { clearTimeout(pulihT); pulihT = setTimeout(pulih, 400); } });
+const LT = window.LATAR || { LOKASI: { taman: { nama: "Taman Bunga" } }, DEKOR: {}, mesin: () => ({}) }, mesin = LT.mesin({ g, img, ready, inView, map: () => mapImg, tutup: () => tutupImg && ready(tutupImg) && tutupImg, hilang: () => { clearTimeout(pulihT); pulihT = setTimeout(pulih, 400); } });
 let pulihT = 0;
 function pulih() { for (const k in shade) delete shade[k]; if (V && ready(mapImg)) { mesin.lupa(V); V.occ.forEach(mesin.potong); } sampul(); }
 cv.addEventListener("contextrestored", pulih);
@@ -448,7 +449,7 @@ function setLatar() {
   const pindah = id !== latarId, dulu = Boolean(latarId); latarId = id; dekorId = dk;
   if (pindah) {
     if (V) mesin.lupa(V); V = id === "taman" ? null : LT.ambil(id); const A = V || TAMAN;
-    if (V) { const v = V, m = (mapImg = img(`latar/${id}${small ? "-hp" : ""}`)), siap = () => { if (V === v) { v.occ.forEach(mesin.potong); sampul(); } }; ready(m) ? siap() : m.addEventListener("load", siap, { once: true }); }
+    if (V) { const v = V, m = (mapImg = img(`latar/${id}${small ? "-hp" : ""}`)), siap = () => { if (V === v) { v.occ.forEach(mesin.potong); sampul(); } }; tutupImg = img(`latar/${id}-tutup`); [m, tutupImg].forEach((i) => ready(i) ? ready(m) && siap() : i.addEventListener("load", () => ready(m) && siap(), { once: true })); }
     else { mapImg = img(small ? "peta-hp" : "peta"); OCC.forEach((o) => { o.i = img(`d-${o.n}`); }); TREE.forEach((t) => { t.i = img(`t-${t.n}`); }); swanImg.splice(0, 2, img("angsa1"), img("angsa2")); }
     SPOTS.forEach((p, i) => { const [x, y, a, b] = V ? V.spots[p.id] : A.spots[i]; Object.assign(p, { x, y, to: [a, b] }); });
     A.easel.forEach((e, i) => { EASEL[i] = e; }); (V ? V.mempelai : A.couple).forEach(([x, y], i) => { COUPLE[i][0] = x; COUPLE[i][1] = y; }); (A.flies || []).forEach(([x, y], i) => Object.assign(flies[i], { x, y }));
