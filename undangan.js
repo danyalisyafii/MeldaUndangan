@@ -378,10 +378,15 @@ function paint() {
   const all = [...NPCS, ...others.values(), ...(playing ? [me] : [])];
   if (me.path.length && !intro) { const t = me.path[me.path.length - 1], p = (T * 1.6) % 1; g.strokeStyle = `rgba(255,255,255,${1 - p})`; g.lineWidth = 2.4; g.beginPath(); g.ellipse(t.x, t.y, 6 + p * 12, 3 + p * 6, 0, 0, TAU); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.ellipse(t.x, t.y, 4, 2.2, 0, 0, TAU); g.fill(); }
   all.forEach(drawShadow);
-  const L = all.map((a) => ({ b: a.y, f: () => drawActor(a) }));
+  const L = all.map((a) => ({ a, b: a.y, f: () => drawActor(a) }));
   COUPLE.forEach(([x, y, src], i) => L.push({ b: y, f: () => { const m = img(src()); if (!ready(m)) return; const B = V?.besar || 1, h = CPH * B * (1 + Math.sin(T * 1.9 + i) * 0.006), w = CPH * B * m.naturalWidth / m.naturalHeight; g.fillStyle = "rgba(60,20,20,.22)"; g.beginPath(); g.ellipse(x + 3, y - 1, w * 0.46, 5, 0, 0, TAU); g.fill(); g.drawImage(m, x - w / 2, y - h, w, h); } }));
   const mobil = V?.lalu ? mesin.kendaraan(V) : []; mobil.forEach((k) => L.push({ b: k.y, f: k.f }));
-  (V ? V.occ : OCC).forEach((o) => { if (mobil.some((k) => k.y < o.b && k.x + k.w / 2 > o.x && k.x - k.w / 2 < o.x + o.w && k.y > o.y && k.y - k.h < o.y + o.h) || all.some((a) => a.y < o.b && a.x > o.x - 14 && a.x < o.x + o.w + 14 && a.y > o.y && a.y - 92 * (V?.besar || 1) < o.y + o.h)) L.push({ b: o.b, f: () => (o.c || (o.i && ready(o.i))) && g.drawImage(o.c || o.i, o.x, o.y, o.w, o.h) }); });
+  // Benda miring: siapa di depan atau di belakang ditentukan dari garis lantai tepat di tempat orang itu berdiri
+  V?.occ.forEach((o) => {
+    if (!o.kaki) return; const kena = L.filter(({ a }) => a && a.x > o.x - 14 && a.x < o.x + o.w + 14 && a.y > o.y && a.y - 92 * (V.besar || 1) < o.y + o.h), blk = kena.filter(({ a }) => a.y < mesin.lantai(o, a.x)); if (!blk.length) return;
+    const b = Math.max(...blk.map((l) => l.a.y)) + 0.01; kena.forEach((l) => { if (!blk.includes(l) && l.b <= b) l.b = b + 0.01 + l.a.y * 1e-5; }); L.push({ b, f: () => o.c && g.drawImage(o.c, o.x, o.y, o.w, o.h) });
+  });
+  (V ? V.occ : OCC).forEach((o) => { if (o.kaki) return; if (mobil.some((k) => k.y < o.b && k.x + k.w / 2 > o.x && k.x - k.w / 2 < o.x + o.w && k.y > o.y && k.y - k.h < o.y + o.h) || all.some((a) => a.y < o.b && a.x > o.x - 14 && a.x < o.x + o.w + 14 && a.y > o.y && a.y - 92 * (V?.besar || 1) < o.y + o.h)) L.push({ b: o.b, f: () => (o.c || (o.i && ready(o.i))) && g.drawImage(o.c || o.i, o.x, o.y, o.w, o.h) }); });
   if (V) for (const [k, n] of [["pelaminan", dekorId], ["gapura", dekorId + "-gapura"]]) L.push({ b: V[k].y, f: () => mesin.dekor(n, V[k]) });
   V?.tegak?.forEach((o) => L.push({ b: o.y, f: () => mesin.tegak(o, calm ? 0 : T) }));
   L.sort((a, b) => a.b - b.b).forEach((l) => l.f());
