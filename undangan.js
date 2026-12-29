@@ -220,7 +220,7 @@ const cam = { x: 700, y: 400, s: cover() * zoom, free: 0 };
 
 class Actor {
   constructor(id, x, y, o = {}) { Object.assign(this, { id, x, y, path: [], speed: 92, v: 0, dir: 1, back: false, ph: IDLE, bub: "", bubT: 0, turn: 0, name: "" }, o); }
-  go(x, y) { this.path = route(this, { x, y }); }
+  go(x, y) { if (V?.lalu) y = mesin.tepi(V, y); this.path = route(this, { x, y }); }
   say(t, s = 3) { this.bub = t; this.bubT = s; }
   step(dt) {
     let dx = this.kx || 0, dy = this.ky || 0, want = 0;
@@ -230,6 +230,7 @@ class Actor {
       if (l < (last ? 1.5 : 6)) { this.path.shift(); if (this.path.length) return this.step(dt); this.done?.(); }
       else { dx = (t.x - this.x) / l; dy = (t.y - this.y) / l; want = last ? clamp(l / 16, 0.35, 1) : 1; }
     }
+    if (want && V?.lalu && mesin.tahan(V, this)) dx = dy = want = 0;      // tunggu kendaraan yang sedang melintas
     this.v += (want - this.v) * (1 - Math.exp(-dt * (want ? 9 : 14)));
     if (want) { this.dx = this.dx === undefined ? dx : this.dx + (dx - this.dx) * (1 - Math.exp(-dt * 14)); this.dy = this.dy === undefined ? dy : this.dy + (dy - this.dy) * (1 - Math.exp(-dt * 14)); }
     const sp = this.speed * this.v * (this.kx || this.ky ? 1 : 1);
@@ -343,6 +344,10 @@ function frame(now) {
 function update(dt) {
   me.kx = me.ky = 0;
   if (playing && !busy) { me.kx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0); me.ky = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0); if (me.kx || me.ky) cam.free = 0; }
+  if (V?.lalu && !calm) {
+    const org = [...NPCS, ...others.values(), ...(playing ? [me] : [])]; mesin.lalin(V, dt, org);
+    org.forEach((a) => { a.bengong = mesin.diJalan(V, a.y) && !a.path.length && !a.kx && !a.ky ? (a.bengong || 0) + dt : 0; if (a.bengong > 2.5) { a.bengong = 0; a.go(a.x, a.y); } });      // jangan berdiri di tengah jalan
+  }
   if (playing) me.step(dt);
   NPCS.forEach((n) => { if (!n.path.length && n.v < 0.1 && (n.wait -= dt) < 0) { const near = ROAM.filter(([x, y]) => Math.hypot(x - n.x, y - n.y) < 420), [x, y] = near[Math.floor(Math.random() * near.length)]; n.go(x + (Math.random() - 0.5) * 20, y + (Math.random() - 0.5) * 8); n.wait = 2 + Math.random() * 6; } n.step(dt); });
   others.forEach((o) => o.step(dt));
@@ -375,7 +380,8 @@ function paint() {
   all.forEach(drawShadow);
   const L = all.map((a) => ({ b: a.y, f: () => drawActor(a) }));
   COUPLE.forEach(([x, y, src], i) => L.push({ b: y, f: () => { const m = img(src()); if (!ready(m)) return; const B = V?.besar || 1, h = CPH * B * (1 + Math.sin(T * 1.9 + i) * 0.006), w = CPH * B * m.naturalWidth / m.naturalHeight; g.fillStyle = "rgba(60,20,20,.22)"; g.beginPath(); g.ellipse(x + 3, y - 1, w * 0.46, 5, 0, 0, TAU); g.fill(); g.drawImage(m, x - w / 2, y - h, w, h); } }));
-  (V ? V.occ : OCC).forEach((o) => { if (all.some((a) => a.y < o.b && a.x > o.x - 14 && a.x < o.x + o.w + 14 && a.y > o.y && a.y - 92 * (V?.besar || 1) < o.y + o.h)) L.push({ b: o.b, f: () => (o.c || (o.i && ready(o.i))) && g.drawImage(o.c || o.i, o.x, o.y, o.w, o.h) }); });
+  const mobil = V?.lalu ? mesin.kendaraan(V) : []; mobil.forEach((k) => L.push({ b: k.y, f: k.f }));
+  (V ? V.occ : OCC).forEach((o) => { if (mobil.some((k) => k.y < o.b && k.x + k.w / 2 > o.x && k.x - k.w / 2 < o.x + o.w && k.y > o.y && k.y - k.h < o.y + o.h) || all.some((a) => a.y < o.b && a.x > o.x - 14 && a.x < o.x + o.w + 14 && a.y > o.y && a.y - 92 * (V?.besar || 1) < o.y + o.h)) L.push({ b: o.b, f: () => (o.c || (o.i && ready(o.i))) && g.drawImage(o.c || o.i, o.x, o.y, o.w, o.h) }); });
   if (V) for (const [k, n] of [["pelaminan", dekorId], ["gapura", dekorId + "-gapura"]]) L.push({ b: V[k].y, f: () => mesin.dekor(n, V[k]) });
   V?.tegak?.forEach((o) => L.push({ b: o.y, f: () => mesin.tegak(o, calm ? 0 : T) }));
   L.sort((a, b) => a.b - b.b).forEach((l) => l.f());

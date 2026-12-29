@@ -199,6 +199,7 @@ const LOKASI = {
       { b: 309, p: [[1296,206],[1307,200],[1336,203],[1336,235],[1322,243],[1340,305],[1334,306],[1318,252],[1318,312],[1314,312],[1312,252],[1295,307],[1290,306],[1306,243],[1294,235]] },
       { b: 738, p: [[122,655],[140,648],[140,630],[165,626],[166,605],[188,600],[212,608],[215,616],[232,612],[248,622],[250,644],[276,644],[278,655],[302,668],[298,730],[286,730],[285,712],[262,712],[250,692],[243,752],[232,752],[230,712],[190,712],[165,705],[145,680],[141,717],[131,717],[130,682]] },
     ],
+    tegak: [{ g: "rusa", x: 345, y: 520, w: 58, a: 0 }, { g: "toples", x: 512, y: 322, w: 18, a: 0 }, { g: "toples", x: 990, y: 322, w: 18, a: 0 }],
     spots: { mempelai: [750,170,749,378], jadwal: [566,392,590,446], lokasi: [1400,318,1368,428], galeri: [262,146,290,330], photobooth: [1220,98,1206,318], hadiah: [212,586,340,712], rsvp: [757,560,752,690] },
     easel: [[118.4,227.4,152.4,215.7,129.8,283.6,163.8,269.6],[173.2,203.1,208.4,195.1,182.6,257.8,217.7,246.8],[235,188.2,272.3,183.7,241.5,241.8,278.7,235.7],[303.6,183.7,344.1,184.6,301.9,235.3,342,237],[373.7,190.7,410.2,195.9,366.1,241.6,401.8,249.7]],
     npc: [[640,480],[1130,330],[380,650],[1090,690],[880,440]],
@@ -208,13 +209,18 @@ const LOKASI = {
     mempelai: [[727,282],[773,284]], papan: [750,302],
     pelaminan: { x: 750, y: 272, w: 330 }, gapura: { x: 750, y: 802, w: 300 },
     sampul: [455,45,590,327.5],
-    sentuh: [[1250,520,1440,625, "🍰 Hidangan segar di tepi kolam, silakan!", [1235,640]], [1060,410,1290,530, "🪷 Teratainya sedang mekar"], [475,755,545,805, "🍄 Jamur hutan, jangan dipetik ya"]],
+    sentuh: [[1250,520,1440,625, "🍰 Hidangan segar di tepi kolam, silakan!", [1235,640]], [1060,410,1290,530, "🪷 Teratainya sedang mekar"], [475,755,545,805, "🍄 Jamur hutan, jangan dipetik ya"], [316,440,376,522, "🦌 Rusanya jinak, boleh disapa", [440,560]]],
     gerak: [
       { j: "air", v: 0.35, p: [[1085,400],[1140,398],[1200,416],[1262,408],[1290,400],[1318,440],[1318,470],[1285,486],[1230,488],[1195,525],[1130,545],[1100,535],[1050,505],[1058,470],[1042,440]], alur: [[1290,430],[1200,450],[1110,470],[1070,500]], l: 34 },
       { j: "renang", g: "bebek1", w: 30, x: 1172, y: 452, rx: 46, ry: 9, f: 0 }, { j: "renang", g: "bebek2", w: 27, x: 1172, y: 452, rx: 46, ry: 9, f: 2.4 },
       ...[[0,680,168,164],[500,650,112,115],[912,640,92,115],[1342,696,158,148],[410,160,70,90],[300,505,58,60]].map(([x, y, w, h]) => ({ j: "ayun", x, y, w, h, a: 1.8 })),
       ...[[410,650,0],[90,640,1.4],[1450,640,2.3],[840,400,3.1],[1110,250,4]].map(([x, y, f]) => ({ j: "kupu", g: "kupu", w: 17, x, y, f })),
-      { j: "terbang", g: ["merpati1", "merpati2"], w: 34, y: 120, t: 26, f: 3 },
+      { j: "ayam", g: "tupai", w: 32, m: 0.04, a: [548,668], b: [612,650] },
+      { j: "ayam", g: "kelinci", w: 32, m: 0.04, a: [918,664], b: [952,690] }, { j: "ayam", g: "kelinci", w: 26, m: 0.04, a: [985,262], b: [1022,268] },
+      { j: "terbang", g: ["burungbiru1", "burungbiru2"], w: 34, y: 120, t: 26, f: 3 }, { j: "terbang", g: ["burungbiru1", "burungbiru2"], w: 27, y: 200, t: 34, f: 20, balik: 1 },
+      { j: "lampion", g: "lentera", w: 17, a: [180,96], b: [462,70], turun: 9, n: 3 }, { j: "lampion", g: "lentera", w: 17, a: [1050,70], b: [1385,96], turun: 9, n: 2 },
+      { j: "lilin", r: 20, p: [[512,311],[990,311]] },
+      { j: "gugur", g: "daun", w: 11, n: 9 },
       { j: "kilau", x: 1180, y: 450, rx: 110, ry: 40, n: 9 }, { j: "kilau", x: 750, y: 420, rx: 700, ry: 330, n: 22 },
       { j: "sinar", x: 640, y: -40 },
     ],
@@ -264,6 +270,94 @@ const LOKASI = {
       ...[[180,590,0],[560,590,1.4],[900,350,2.3],[620,740,3.1]].map(([x, y, f]) => ({ j: "kupu", g: "kupu", w: 17, x, y, f })),
       { j: "terbang", g: ["merpati1", "merpati2"], w: 32, y: 40, t: 28, f: 3 },
       { j: "kilau", x: 750, y: 420, rx: 700, ry: 330, n: 20 }, { j: "sinar", x: 560, y: -40 },
+    ],
+  },
+  gang: {
+    nama: "Gang Kampung",
+    // Jalur kendaraan sengaja tidak masuk "walk": orang lewat di tepi, dan hanya menyeberang di zebra cross
+    walk: [
+      [[0,492],[1500,490],[1500,502],[0,502]], [[125,474],[470,474],[480,502],[90,502]], [[585,450],[705,450],[705,502],[585,502]],
+      [[205,580],[1500,580],[1500,593],[205,593]], [[250,498],[310,498],[310,584],[250,584]], [[735,498],[790,498],[790,584],[735,584]], [[1120,498],[1175,498],[1175,584],[1120,584]],
+      [[205,580],[392,580],[375,602],[340,642],[300,655],[300,768],[285,844],[55,844],[112,770],[150,715],[212,602]],
+      [[725,580],[1115,580],[1105,600],[1148,744],[805,744],[735,682],[728,600]],
+      [[1200,582],[1380,582],[1388,650],[1395,738],[1222,738],[1196,650]],
+      [[1120,354],[1398,354],[1455,424],[1150,424]], [[1248,418],[1368,418],[1376,502],[1256,502]],
+    ],
+    block: [[814,618,64,31],[985,618,64,31],[877,705,64,31],[1043,705,64,31],[1300,652,66,7]],
+    blockP: [],
+    occ: [
+      { b: 655, p: [[747,574],[752,574],[756,600],[767,600],[770,590],[768,558],[787,552],[790,574],[800,573],[802,565],[828,565],[830,574],[838,574],[838,551],[860,556],[859,590],[862,600],[872,600],[877,574],[882,574],[877,636],[872,636],[870,616],[859,620],[858,662],[852,662],[848,645],[826,650],[800,650],[798,658],[792,662],[786,648],[774,648],[771,656],[769,620],[755,618],[752,638],[748,636]] },
+      { b: 655, p: [[918,574],[923,574],[927,600],[938,600],[941,590],[939,558],[958,552],[961,574],[971,573],[973,565],[999,565],[1001,574],[1009,574],[1009,551],[1031,556],[1030,590],[1033,600],[1043,600],[1048,574],[1053,574],[1048,636],[1043,636],[1041,616],[1030,620],[1029,662],[1023,662],[1019,645],[997,650],[971,650],[969,658],[963,662],[957,648],[945,648],[942,656],[940,620],[926,618],[923,638],[919,636]] },
+      { b: 742, p: [[810,661],[815,661],[819,687],[830,687],[833,677],[831,645],[850,639],[853,661],[863,660],[865,652],[891,652],[893,661],[901,661],[901,638],[923,643],[922,677],[925,687],[935,687],[940,661],[945,661],[940,723],[935,723],[933,703],[922,707],[921,749],[915,749],[911,732],[889,737],[863,737],[861,745],[855,749],[849,735],[837,735],[834,743],[832,707],[818,705],[815,725],[811,723]] },
+      { b: 742, p: [[976,661],[981,661],[985,687],[996,687],[999,677],[997,645],[1016,639],[1019,661],[1029,660],[1031,652],[1057,652],[1059,661],[1067,661],[1067,638],[1089,643],[1088,677],[1091,687],[1101,687],[1106,661],[1111,661],[1106,723],[1101,723],[1099,703],[1088,707],[1087,749],[1081,749],[1077,732],[1055,737],[1029,737],[1027,745],[1021,749],[1015,735],[1003,735],[1000,743],[998,707],[984,705],[981,725],[977,723]] },
+      { b: 690, p: [[46,640],[58,632],[58,604],[70,592],[86,588],[88,556],[108,546],[122,546],[132,558],[142,554],[164,560],[164,572],[179,572],[186,618],[150,672],[134,695],[110,690],[106,656],[66,656],[50,672]] },
+      { b: 618, p: [[407,582],[416,566],[432,560],[448,566],[457,582],[450,600],[444,618],[422,619],[416,600]] },
+      { b: 620, p: [[660,584],[670,568],[686,563],[702,568],[711,584],[704,600],[697,620],[676,621],[668,600]] },
+      { b: 640, p: [[1117,596],[1130,585],[1150,586],[1160,598],[1175,616],[1186,650],[1200,690],[1150,690],[1125,625]] },
+      { b: 735, p: [[1385,612],[1400,594],[1402,578],[1432,570],[1434,556],[1450,540],[1475,536],[1500,538],[1500,716],[1482,720],[1470,690],[1452,676],[1410,670],[1400,640],[1386,634]] },
+    ],
+    // Lalu lintas: jalur = [garis roda, arah], zebra = [kiri, kanan], batas = tepi atas dan bawah badan jalan
+    lalu: { batas: [510, 572], jalur: [[534, 1], [562, -1]], zebra: [[250, 310], [735, 790], [1120, 1175]], jenis: [["mobil", 128], ["angkot", 128]] },
+    tegak: [{ g: "jemuran", x: 1300, y: 656, w: 138, a: 0, jemur: 2.4 }, { g: "motorkecil", x: 40, y: 480, w: 62, a: 0 }, { g: "sepedatua", x: 850, y: 358, w: 76, a: 0 }, { g: "kucingtidur", x: 752, y: 352, w: 42, a: 0 }],
+    spots: { mempelai: [1272,266,1312,498], jadwal: [560,640,560,582], lokasi: [1300,556,1290,692], galeri: [323,322,323,490], photobooth: [628,272,640,482], hadiah: [128,528,224,650], rsvp: [352,642,280,642] },
+    easel: [[301,344,346,344,301,402,346,402],[233,351,275,346,240,409,283,403],[370,346,412,350,365,403,407,409],[171,368,212,359,183,428,222,416],[430,357,470,364,421,415,463,423]],
+    npc: [[560,498],[230,650],[1080,498],[900,580],[1290,700]],
+    roam: [[330,492],[200,492],[640,482],[560,498],[760,498],[930,496],[1100,498],[1312,498],[1430,498],[1320,408],[560,582],[760,582],[900,582],[900,655],[1090,650],[1140,582],[1290,700],[240,650],[270,740],[960,735]],
+    flies: [[430,610],[600,650],[1300,610],[120,430],[1180,470],[780,700]],
+    datang: [185,838], masuk: [262,625],
+    mempelai: [[1249,386],[1295,388]], papan: [1272,406],
+    pelaminan: { x: 1272, y: 376, w: 285 }, gapura: { x: 208, y: 802, w: 262 },
+    sampul: [1000,120,500,277.5],
+    sentuh: [[1230,582,1370,658, "👕 Eh, jemurannya belum diangkat!", [1290,690]], [725,326,778,356, "😴 Ssst… kucingnya lagi tidur", [762,494]], [797,370,1072,478, "🍰 Hidangannya sudah siap, silakan!", [930,494]]],
+    gerak: [
+      { j: "zebra" },
+      ...[[178,84,112,150],[1352,100,148,180],[0,135,95,150],[1055,45,75,120]].map(([x, y, w, h]) => ({ j: "ayun", x, y, w, h, a: 1.8 })),
+      { j: "ayam", g: "gereja", w: 17, a: [500,630], b: [580,626] }, { j: "ayam", g: "ayamjago", w: 34, a: [1218,706], b: [1262,722] }, { j: "ayam", g: "ayamjago", w: 28, a: [22,424], b: [70,410] },
+      { j: "untai", g: "benderamp", w: 206, x: 880, y: 203 }, { j: "untai", g: "benderamp", w: 112, x: 1088, y: 178 },
+      { j: "gantung", g: "sangkar", w: 25, x: 748, y: 194, f: 0 }, { j: "gantung", g: "sangkar", w: 25, x: 1432, y: 232, f: 2 },
+      { j: "layang", g: "layangan", w: 44, x: 690, y: 50, a: [606,150] },
+      { j: "uap", x: 905, y: 398 },
+      ...[[520,640,0],[1180,440,1.4],[1360,620,2.3],[760,400,3.1]].map(([x, y, f]) => ({ j: "kupu", g: "kupu", w: 17, x, y, f })),
+      { j: "terbang", g: ["merpati1", "merpati2"], w: 32, y: 60, t: 28, f: 3 },
+      { j: "kilau", x: 750, y: 420, rx: 700, ry: 330, n: 18 }, { j: "sinar", x: 560, y: -40 },
+    ],
+  },
+  jalan: {
+    nama: "Jalan Raya",
+    // Aspal tidak masuk "walk" selain zebra cross yang sudah ada di gambar
+    walk: [
+      [[0,528],[1500,528],[1500,570],[0,570]], [[0,788],[1500,788],[1500,844],[0,844]], [[318,560],[488,560],[442,796],[222,796]],
+      [[180,402],[480,402],[500,408],[560,412],[665,396],[720,396],[745,358],[1205,358],[1215,412],[1330,522],[1500,522],[1500,532],[0,532],[0,522],[288,522],[288,440],[200,408]],
+      [[1118,318],[1300,318],[1300,340],[1215,344],[1205,372],[1118,364]],
+      [[802,256],[1062,256],[1104,305],[768,305]], [[888,298],[988,298],[992,370],[884,370]],
+    ],
+    block: [[820,432,68,27],[959,478,70,29],[1071,406,63,25],[1168,478,70,29],[680,452,48,12],[1405,556,48,10],[600,552,30,8],[672,552,30,8]],
+    blockP: [],
+    occ: [
+      { b: 455, p: [[745,387],[750,387],[755,411],[766,411],[770,394],[765,383],[766,370],[785,367],[791,379],[803,371],[817,366],[831,372],[839,379],[850,383],[852,367],[871,372],[867,394],[869,411],[881,411],[887,386],[893,387],[887,449],[883,449],[881,434],[869,436],[867,465],[861,465],[856,451],[848,466],[842,468],[840,451],[819,455],[800,453],[797,468],[790,468],[783,451],[773,463],[768,462],[766,438],[753,434],[752,448],[747,445]] },
+      { b: 504, p: [[882,432],[887,432],[892,458],[904,458],[908,440],[903,428],[904,414],[924,411],[930,424],[943,415],[957,410],[972,416],[980,424],[992,428],[994,411],[1014,416],[1010,440],[1012,458],[1024,458],[1031,431],[1037,432],[1031,498],[1026,498],[1024,482],[1012,484],[1010,515],[1003,515],[998,500],[990,516],[984,518],[981,500],[960,504],[940,502],[936,518],[929,518],[922,500],[911,513],[906,512],[904,486],[890,482],[889,497],[884,494]] },
+      { b: 431, p: [[1003,367],[1007,367],[1012,390],[1023,390],[1026,375],[1022,364],[1023,352],[1040,349],[1046,360],[1057,352],[1070,348],[1083,353],[1090,360],[1101,364],[1103,349],[1120,353],[1117,375],[1119,390],[1129,390],[1136,367],[1141,367],[1136,426],[1131,426],[1129,412],[1119,413],[1117,441],[1111,441],[1106,428],[1099,442],[1094,444],[1091,428],[1072,431],[1055,429],[1051,444],[1045,444],[1039,428],[1029,439],[1024,438],[1023,415],[1010,412],[1009,425],[1005,422]] },
+      { b: 504, p: [[1091,432],[1096,432],[1101,458],[1113,458],[1117,440],[1112,428],[1113,414],[1133,411],[1139,424],[1152,415],[1166,410],[1181,416],[1189,424],[1201,428],[1203,411],[1223,416],[1219,440],[1221,458],[1233,458],[1240,431],[1246,432],[1240,498],[1235,498],[1233,482],[1221,484],[1219,515],[1212,515],[1207,500],[1199,516],[1193,518],[1190,500],[1169,504],[1149,502],[1145,518],[1138,518],[1131,500],[1120,513],[1115,512],[1113,486],[1099,482],[1098,497],[1093,494]] },
+    ],
+    lalu: { batas: [583, 778], jalur: [[650, 1], [752, -1]], zebra: [[212, 498]], laju: [84, 112], jenis: [["mobil", 165], ["angkot", 165], ["bus", 250], ["mobil", 165], ["truk", 215], ["angkot", 165], ["mobil", 165]] },
+    tegak: [{ g: "bakso", x: 680, y: 456, w: 90, a: 0 }, { g: "becak", x: 1405, y: 560, w: 92, a: 0 }, { g: "motormerah", x: 600, y: 556, w: 62, a: 0 }, { g: "motorhijau", x: 672, y: 556, w: 62, a: 0 }],
+    spots: { mempelai: [932,140,938,382], jadwal: [590,440,585,480], lokasi: [1262,205,1185,340], galeri: [325,262,248,414], photobooth: [578,205,600,424], hadiah: [190,392,235,545], rsvp: [408,372,408,548] },
+    easel: [[304,290,349,290,304,348,349,348],[235,294,280,290,242,353,286,348],[370,289,415,292,367,348,412,352],[170,300,214,294,178,360,221,352],[435,292,480,297,430,350,473,357]],
+    npc: [[560,480],[250,545],[1150,340],[1040,545],[720,420]],
+    roam: [[250,414],[340,460],[560,480],[600,424],[720,410],[740,500],[940,385],[1040,545],[1150,340],[1190,390],[1285,520],[860,545],[1240,545],[480,545],[250,545],[110,550],[930,290],[330,810],[640,808],[120,808],[1050,480]],
+    flies: [[430,455],[600,350],[120,250],[1100,300],[780,540],[1300,540]],
+    datang: [330,838], masuk: [420,480],
+    mempelai: [[909,281],[957,283]], papan: [932,302],
+    pelaminan: { x: 932, y: 270, w: 275 }, gapura: { x: 408, y: 574, w: 262 },
+    sampul: [682,62,500,277.5],
+    sentuh: [[635,366,725,458, "🍜 Bakso hangat, gratis untuk tamu!", [740,480]], [1358,488,1452,562, "🛺 Becak pengantin, siap antar keliling", [1330,550]], [1214,325,1425,505, "🍰 Hidangannya sudah siap, silakan!", [1285,515]]],
+    gerak: [
+      ...[[764,60,82,130],[1030,95,88,110],[402,204,56,76],[1212,20,96,70]].map(([x, y, w, h]) => ({ j: "ayun", x, y, w, h, a: 1.5 })),
+      { j: "ayam", g: "gereja", w: 17, a: [760,535], b: [830,540] }, { j: "ayam", g: "gereja", w: 17, a: [330,440], b: [390,436] }, { j: "ayam", g: "kucing1", w: 38, m: 0.02, a: [500,512], b: [570,508] },
+      { j: "uap", x: 702, y: 404 }, { j: "uap", x: 1332, y: 388 },
+      ...[[360,470,0],[1140,540,1.4],[760,330,2.3]].map(([x, y, f]) => ({ j: "kupu", g: "kupu", w: 17, x, y, f })),
+      { j: "terbang", g: ["merpati1", "merpati2"], w: 32, y: 50, t: 28, f: 3 },
+      { j: "kilau", x: 750, y: 380, rx: 700, ry: 190, n: 16 }, { j: "sinar", x: 560, y: -40 },
     ],
   },
 };
@@ -342,6 +436,25 @@ function mesin(e) {
       for (let k = 0; k < n; k++) { const up = 1 - k / n; g.drawImage(m, 0, k * sh, m.naturalWidth, sh, up * up * 5 * Math.sin(T * 1.4 + i) + up * 1.4 * Math.sin(T * 3.6 - k * 0.5), -o.h + k * dh, w, dh + 0.35); }
       g.restore();
     },
+    // zebra cross dan garis tengah jalan
+    zebra(o, T, i, hemat, L) {
+      const R = L.lalu, [a, b] = R.batas, n = 6, t = (b - a) / (n * 2 - 1); g.fillStyle = "rgba(255,255,255,.78)"; R.zebra.forEach(([x, X]) => { for (let k = 0; k < n; k++) g.fillRect(x, a + k * 2 * t, X - x, t); });
+      g.fillStyle = "rgba(255,255,255,.55)"; const y = (a + b) / 2 - 1; for (let x = 8; x < 1400; x += 44) if (!R.zebra.some(([p, q]) => x + 24 > p - 8 && x < q + 8)) g.fillRect(x, y, 24, 2);
+    },
+    // untaian bendera: kedua ujungnya diam, tengahnya berkibar
+    untai(o, T, i, hemat) {
+      const m = gbr(o.g); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth, n = hemat ? 16 : 36, sw = m.naturalWidth / n, dw = o.w / n; if (!e.inView(o.x, o.y - 4, o.w, h + 8)) return;
+      for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; g.drawImage(m, k * sw, 0, sw, m.naturalHeight, o.x + k * dw, o.y + 2.2 * Math.sin(T * 2.2 - k * 0.4 * 36 / n + i) * Math.sin(t * Math.PI), dw + 0.35, h); }
+    },
+    // benda tergantung: berayun dari ujung atasnya
+    gantung(o, T) {
+      const m = gbr(o.g); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth; g.save(); g.translate(o.x, o.y); g.rotate(Math.sin(T * 1.3 + o.f) * 0.07); g.drawImage(m, -o.w / 2, 0, o.w, h); g.restore();
+    },
+    // layang-layang: benangnya dari titik a di bawah
+    layang(o, T) {
+      const m = gbr(o.g); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth, x = o.x + Math.sin(T * 0.45) * 26 + Math.sin(T * 1.3) * 5, y = o.y + Math.sin(T * 0.7 + 1) * 9;
+      g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 0.8; g.beginPath(); g.moveTo(...o.a); g.quadraticCurveTo((x + o.a[0]) / 2 + 10, (y + o.a[1]) / 2 + 14, x, y - h * 0.2); g.stroke(); g.save(); g.translate(x, y); g.rotate(Math.sin(T * 0.9) * 0.14); g.drawImage(m, -o.w / 2, -h / 2, o.w, h); g.restore();
+    },
   }, ATAS = {      // digambar setelah orang
     terbang(o, T) {
       const p = ((T + o.f) / o.t) % 1, x = -60 + p * 1.7 * 1500, X = o.balik ? 1400 - x : x; if (x > 1460) return; const m = gbr(o.g[Math.sin(T * 7 + o.f * 3) > 0 ? 0 : 1]); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth;
@@ -354,6 +467,11 @@ function mesin(e) {
       const m = gbr(o.g); if (!ready(m)) return; const q = (t) => ({ x: o.a[0] + (o.b[0] - o.a[0]) * t, y: o.a[1] + (o.b[1] - o.a[1]) * t + o.turun * 4 * t * (1 - t) + Math.sin(T * 1.1) * 1.2 * Math.sin(t * Math.PI) }), h = o.w * m.naturalHeight / m.naturalWidth;
       g.strokeStyle = "rgba(90,60,30,.8)"; g.lineWidth = 1; g.beginPath(); for (let i = 0; i <= 20; i++) { const a = q(i / 20); i ? g.lineTo(a.x, a.y) : g.moveTo(a.x, a.y); } g.stroke();
       for (let i = 1; i <= o.n; i++) { const a = q(i / (o.n + 1)); g.save(); g.translate(a.x, a.y); g.rotate(Math.sin(T * 1.6 + i * 1.3) * 0.13); g.drawImage(m, -o.w / 2, 0, o.w, h); g.restore(); }
+    },
+    // daun gugur: turun pelan sambil berayun dan berputar
+    gugur(o, T) {
+      const m = gbr(o.g); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth;
+      for (let i = 0; i < o.n; i++) { const p = (T * (0.034 + (i % 4) * 0.005) + i * 0.618) % 1, x = ((i * 0.382 + 0.07) % 1) * 1400 + Math.sin(T * 0.8 + i * 2) * 26, y = -20 + p * 800; if (!e.inView(x - 10, y - 10, 20, 20)) continue; g.save(); g.globalAlpha = Math.min(1, p * 8, (1 - p) * 6); g.translate(x, y); g.rotate(Math.sin(T * 0.8 + i * 2 + 1) * 0.9 + i); g.scale(0.45 + 0.55 * Math.abs(Math.cos(T * 0.9 + i)), 1); g.drawImage(m, -o.w / 2, -h / 2, o.w, h); g.restore(); }
     },
     // nyala lilin: cahaya hangat yang berkedip
     lilin(o, T) {
@@ -373,17 +491,56 @@ function mesin(e) {
       if (!e.inView(o.x, o.y, 600, 560)) return; g.save(); g.translate(o.x, o.y); for (let i = 0; i < 4; i++) { g.save(); g.globalAlpha = 0.13 + 0.05 * Math.sin(T * 0.5 + i * 1.9); g.rotate(0.52 + i * 0.17 + Math.sin(T * 0.12 + i) * 0.03); g.drawImage(c, 0, -42, 620, 84); g.restore(); } g.restore();
     },
   };
-  const jalan = (tabel) => (L, T, hemat, diam) => ready(e.map()) && L.gerak.forEach((o, i) => { if (tabel[o.j] && !(diam && !["umbul", "lampion", "lilin", "gondola", "melayang"].includes(o.j))) tabel[o.j](o, diam ? 0 : T, i, hemat); });
+  const jalan = (tabel) => (L, T, hemat, diam) => ready(e.map()) && L.gerak.forEach((o, i) => { if (tabel[o.j] && !(diam && !["umbul", "lampion", "lilin", "gondola", "melayang", "zebra", "untai", "gantung"].includes(o.j))) tabel[o.j](o, diam ? 0 : T, i, hemat, L); });
   // Dekor berdiri di atas gambar: selalu digambar, diurutkan bersama orang
   const dekor = (d, o) => { const m = img("dekor/" + d); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth; g.save(); g.transform(1, o.miring || 0, 0, 1, o.x, o.y); g.drawImage(m, -o.w / 2, -h, o.w, h); g.restore(); };
   // Benda berdiri di lantai, diurutkan bersama orang; a = kuat ayunan di ujung atas
   const tegak = (o, T) => {
     const m = gbr(o.g); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth, n = o.a ? 18 : 1, sh = m.naturalHeight / n, dh = h / n;
-    g.fillStyle = "rgba(60,40,20,.18)"; g.beginPath(); g.ellipse(o.x, o.y - 1, o.w * 0.36, o.w * 0.09, 0, 0, TAU); g.fill();
+    if (!o.jemur) { g.fillStyle = "rgba(60,40,20,.18)"; g.beginPath(); g.ellipse(o.x, o.y - 1, o.w * 0.36, o.w * 0.09, 0, 0, TAU); g.fill(); }
+    if (o.jemur) {      // jemuran: tiangnya diam, hanya kainnya yang tertiup angin
+      const W = m.naturalWidth, H = m.naturalHeight, X = o.x - o.w / 2, Y = o.y - h, t = 0.09, N = 24; for (const u of [0, 1 - t]) g.drawImage(m, u * W, 0, t * W, H, X + u * o.w, Y, t * o.w, h);
+      for (let k = 0; k < N; k++) { const v = (k + 0.5) / N, d = v < 0.8 ? o.jemur * Math.max(0, v - 0.26) * 1.8 * (Math.sin(T * 1.5) + 0.4 * Math.sin(T * 3.1 + v * 3) + 0.4) : 0; g.drawImage(m, t * W, k * H / N, (1 - 2 * t) * W, H / N, X + t * o.w + d, Y + k * h / N, (1 - 2 * t) * o.w, h / N + 0.35); } return;
+    }
     for (let k = 0; k < n; k++) { const up = 1 - k / n; g.drawImage(m, 0, k * sh, m.naturalWidth, sh, o.x - o.w / 2 + (o.a ? o.a * up * up * (Math.sin(T * 1.1 + (o.f || 0)) + 0.4 * Math.sin(T * 2.7 + k * 0.3)) : 0), o.y - h + k * dh, o.w, dh + (o.a ? 0.35 : 0)); }
     if (o.sinar) { const y = o.y - h * 0.82, R = o.w * 1.5, l = g.createRadialGradient(o.x, y, 2, o.x, y, R), k = o.sinar * (1 + 0.15 * Math.sin(T * 1.3)) * 2; l.addColorStop(0, `rgba(255,235,170,${k})`); l.addColorStop(1, "rgba(255,235,170,0)"); g.fillStyle = l; g.fillRect(o.x - R, y - R, R * 2, R * 2); }
   };
-  return { bawah: jalan(BAWAH), atas: jalan(ATAS), dekor, tegak, potong: (o) => { const b = kotak(o.p); Object.assign(o, b); simpan(o, potong({ ...b, p: o.p }, 0)); return o; }, lupa: (L) => { L.gerak.forEach((o) => { o.c = o.lbr = null; }); L.occ.forEach((o) => { o.c = null; }); } };
+  // ---- Lalu lintas: kendaraan mendahulukan tamu yang menyeberang ----
+  const REM = 130, GAS = 60;
+  const diJalan = (R, y) => y > R.batas[0] && y < R.batas[1];
+  // Zebra yang akan diinjak orang ini dalam sekian jarak ke depan (-1 kalau tidak ada)
+  const menuju = (R, a, jarak) => {
+    const z = (x, y) => (diJalan(R, y) ? R.zebra.findIndex(([p, q]) => x > p - 8 && x < q + 8) : -1), kini = z(a.x, a.y); if (kini >= 0) return kini;
+    if (a.kx || a.ky) { for (let d = 4; d <= jarak; d += 4) { const n = z(a.x + a.kx * d, a.y + a.ky * d); if (n >= 0) return n; } return -1; }
+    let x = a.x, y = a.y, sisa = jarak; for (const p of a.path) { const l = Math.hypot(p.x - x, p.y - y), m = Math.min(l, sisa); for (let d = 0; d <= m; d += 4) { const n = z(x + (p.x - x) * d / (l || 1), y + (p.y - y) * d / (l || 1)); if (n >= 0) return n; } if ((sisa -= l) <= 0) break; x = p.x; y = p.y; } return -1;
+  };
+  const lalin = (L, dt, orang) => {
+    const R = L.lalu; if (!R) return; const [q0, q1] = R.laju || [68, 84]; R.jalan ||= R.jalur.map(([y, a], i) => ({ y, arah: Math.sign(a), tunggu: i * 2.5, no: i * 3, isi: [] }));
+    const ramai = new Set(orang.map((a) => menuju(R, a, 70)));
+    R.jalan.forEach((J) => {
+      const akhir = J.isi[J.isi.length - 1];
+      if ((J.tunggu -= dt) < 0 && (!akhir || akhir.s - akhir.w > 30)) { const [n, w] = R.jenis[J.no++ % R.jenis.length]; J.isi.push({ g: n, w, s: -10, v: 60, laju: q0 + Math.random() * (q1 - q0), zb: -1 }); J.tunggu = 4 + Math.random() * 6; }
+      // s = letak moncong, diukur dari sisi masuk jalur. Zebra ikut dibalik untuk jalur kiri.
+      const Z = R.zebra.map(([p, q], i) => (J.arah > 0 ? [p, q, i] : [1400 - q, 1400 - p, i])).sort((a, b) => a[0] - b[0]);
+      J.isi.forEach((k, i) => {
+        const dpn = J.isi[i - 1], ekor = dpn ? dpn.s - dpn.w : Infinity; let batas = ekor - 14;
+        if (k.zb >= 0 && k.s - k.w > Z.find((z) => z[2] === k.zb)[1] + 6) k.zb = -1;
+        const z = Z.find(([p]) => k.s <= p - 9);
+        if (z && k.zb !== z[2]) { const garis = z[0] - 10; if (ramai.has(z[2]) || ekor < z[1] + k.w + 24) batas = Math.min(batas, garis); else if (garis - k.s < k.v * k.v / (2 * REM) + 6) k.zb = z[2]; }
+        k.v = Math.min(k.v + GAS * dt, k.laju, Math.sqrt(2 * REM * Math.max(0, batas - k.s))); k.s = Math.min(k.s + k.v * dt, Math.max(k.s, batas));
+      });
+      while (J.isi[0] && J.isi[0].s - J.isi[0].w > 1420) J.isi.shift();
+    });
+  };
+  // Orang menunggu di tepi hanya kalau ada kendaraan yang terlanjur melintas di zebra itu
+  const tahan = (L, a) => { const R = L.lalu; if (!R?.jalan || diJalan(R, a.y)) return false; const n = menuju(R, a, 12); return n >= 0 && R.jalan.some((J) => J.isi.some((k) => k.zb === n)); };
+  // Tujuan di badan jalan dipindah ke tepi terdekat
+  const tepi = (L, y) => { const R = L?.lalu; if (!R || !diJalan(R, y)) return y; const [a, b] = R.batas; return y < (a + b) / 2 ? a - 10 : b + 10; };
+  const kendaraan = (L) => (L.lalu?.jalan || []).flatMap((J) => J.isi.map((k) => {
+    const m = gbr(k.g), h = ready(m) ? k.w * m.naturalHeight / m.naturalWidth : 0, x = J.arah > 0 ? k.s - k.w / 2 : 1400 - k.s + k.w / 2;
+    return { x, y: J.y, w: k.w, h, f: () => { if (!h || !e.inView(x - k.w / 2, J.y - h, k.w, h + 8)) return; g.fillStyle = "rgba(30,30,40,.26)"; g.beginPath(); g.ellipse(x, J.y - 2, k.w * 0.49, 6, 0, 0, TAU); g.fill(); g.save(); g.translate(x, J.y - (k.v > 4 ? Math.abs(Math.sin(k.s * 0.22)) * 0.7 : 0)); g.scale(J.arah, 1); g.drawImage(m, -k.w / 2, -h, k.w, h); g.restore(); } };
+  }));
+  return { lalin, tahan, tepi, kendaraan, diJalan: (L, y) => Boolean(L?.lalu) && diJalan(L.lalu, y), bawah: jalan(BAWAH), atas: jalan(ATAS), dekor, tegak, potong: (o) => { const b = kotak(o.p); Object.assign(o, b); simpan(o, potong({ ...b, p: o.p }, 0)); return o; }, lupa: (L) => { L.gerak.forEach((o) => { o.c = o.lbr = null; }); L.occ.forEach((o) => { o.c = null; }); } };
 }
 window.LATAR = { LOKASI, DEKOR, ambil, mesin };
 })();
