@@ -5,6 +5,8 @@
 const DEKOR = {
   jawa: { nama: "Adat Jawa", ket: "Gebyok, kembar mayang, janur" },
 };
+// Batas laut di Pantai: gerak air dan buih hanya terlihat di dalamnya
+const LAUT = [[0,0],[1500,0],[1500,844],[1006,844],[1058,820],[1106,800],[1120,778],[1158,760],[1218,744],[1262,724],[1296,694],[1303,658],[1340,624],[1376,594],[1381,552],[1368,518],[1344,500],[1314,478],[1302,452],[1264,436],[1270,404],[1303,392],[1303,412],[1318,412],[1318,384],[1377,356],[1377,374],[1392,374],[1392,350],[1405,330],[1403,320],[1392,314],[1390,302],[1377,302],[1322,296],[1322,278],[1307,278],[1305,300],[1255,322],[1254,305],[1240,305],[1240,328],[1204,346],[1180,344],[1078,302],[1066,304],[1036,330],[985,320],[948,310],[926,293],[916,276],[897,266],[864,260],[863,215],[850,188],[820,170],[790,160],[784,143],[502,143],[494,160],[468,171],[400,168],[352,164],[327,152],[302,138],[252,128],[182,108],[122,92],[62,79],[0,61]];
 const LOKASI = {
   taman: { nama: "Taman Bunga" },
   desa: {
@@ -360,11 +362,62 @@ const LOKASI = {
       { j: "kilau", x: 750, y: 380, rx: 700, ry: 190, n: 16 }, { j: "sinar", x: 560, y: -40 },
     ],
   },
+  pantai: {
+    nama: "Pantai",
+    walk: [
+      [[108,434],[400,316],[440,320],[592,324],[692,324],[700,312],[850,284],[905,296],[940,324],[975,336],[970,440],[1000,484],[1162,566],[1254,502],[1322,514],[1340,540],[1342,590],[1296,614],[1268,660],[1262,694],[1190,722],[1100,746],[1076,775],[1010,796],[955,840],[640,844],[625,800],[600,752],[480,752],[455,790],[330,806],[285,844],[100,844],[196,786],[172,736],[196,700],[192,640],[150,560],[165,470]],
+      [[438,232],[480,246],[808,246],[852,230],[800,268],[700,286],[590,286],[490,268]], [[594,282],[692,282],[692,328],[594,328]],
+    ],
+    block: [[558,516,20,8],[860,590,84,46],[1057,636,82,46],[682,722,82,46],[897,722,84,46],[1200,690,10,5],[1150,712,14,6]],
+    blockP: [[[366,508],[420,553],[536,495],[486,455]], [[168,578],[206,600],[299,552],[272,528]], [[256,640],[312,671],[413,622],[402,588],[345,588],[268,602]], [[764,388],[935,464],[988,442],[986,402],[820,342],[774,350]]],
+    occ: [
+      { b: 638, p: [[808,524],[832,518],[835,542],[850,540],[845,533],[858,530],[875,533],[875,541],[884,541],[886,517],[913,524],[909,552],[911,565],[931,563],[936,543],[943,547],[938,611],[933,611],[931,596],[914,598],[915,615],[911,638],[906,632],[891,627],[890,641],[874,639],[874,620],[861,624],[847,620],[846,637],[833,641],[831,631],[814,628],[812,634],[807,632],[806,597],[790,595],[785,612],[780,611],[781,577],[776,546],[784,543],[790,572],[806,574],[809,553]] },
+      { b: 682, p: [[1004,567],[1029,562],[1033,587],[1043,587],[1040,580],[1050,575],[1073,580],[1073,587],[1081,587],[1083,563],[1109,568],[1106,597],[1110,610],[1129,608],[1133,590],[1141,593],[1136,656],[1130,655],[1129,641],[1112,642],[1112,660],[1108,683],[1103,677],[1088,672],[1086,685],[1071,683],[1071,663],[1058,670],[1044,664],[1043,682],[1029,685],[1027,675],[1011,672],[1009,679],[1004,677],[1003,642],[986,640],[982,656],[978,655],[978,622],[973,591],[981,588],[987,617],[1003,619],[1006,598]] },
+      { b: 768, p: [[630,651],[655,646],[658,671],[670,670],[668,662],[681,659],[700,664],[701,670],[709,671],[709,647],[735,651],[733,680],[736,692],[754,692],[760,673],[767,678],[762,741],[756,740],[754,726],[738,728],[739,746],[735,766],[729,764],[714,757],[711,771],[697,769],[697,750],[683,754],[670,748],[669,765],[655,771],[653,762],[635,758],[634,765],[629,764],[629,726],[611,724],[608,741],[604,741],[604,710],[599,676],[607,672],[613,701],[628,702],[631,682]] },
+      { b: 768, p: [[844,652],[869,647],[873,672],[883,671],[879,667],[895,660],[914,665],[915,671],[923,672],[923,648],[949,652],[946,682],[950,695],[969,692],[974,674],[981,677],[977,742],[970,741],[969,726],[952,728],[953,747],[949,766],[943,765],[927,757],[925,772],[911,770],[911,751],[898,756],[884,750],[883,766],[869,772],[867,762],[850,760],[849,766],[844,765],[843,727],[826,725],[823,742],[818,742],[819,710],[813,676],[821,673],[827,702],[842,703],[845,682]] },
+      { b: 520, p: [[370,398],[437,373],[455,363],[477,358],[532,374],[532,492],[420,549],[371,521]] },
+      { b: 522, p: [[542,425],[552,418],[572,422],[577,430],[576,450],[567,458],[580,515],[574,515],[562,470],[560,526],[556,526],[556,470],[541,517],[536,515],[550,460],[541,462],[541,440]] },
+      { b: 580, p: [[180,505],[190,500],[192,472],[201,464],[212,478],[219,490],[219,470],[228,455],[240,470],[246,490],[246,462],[256,443],[268,462],[272,465],[276,465],[278,480],[286,483],[276,488],[280,540],[294,549],[294,554],[206,594],[172,576],[173,570],[182,566],[180,520],[175,512]] },
+      { b: 650, p: [[262,606],[277,600],[277,582],[290,576],[304,580],[304,570],[318,565],[322,566],[322,552],[335,543],[355,548],[360,562],[372,560],[388,567],[388,583],[401,584],[409,610],[404,618],[384,620],[350,645],[312,668],[260,642]] },
+      { b: 440, p: [[768,378],[772,350],[785,345],[790,340],[806,342],[806,325],[818,318],[832,328],[832,342],[852,340],[858,345],[862,330],[872,324],[882,330],[888,348],[892,365],[903,350],[912,348],[918,368],[934,375],[948,376],[952,380],[966,380],[968,400],[982,405],[983,440],[936,461],[900,450],[770,392]] },
+    ],
+    // pohon kelapa sudah dilepas dari gambar latar supaya bisa bergoyang utuh
+    tegak: [
+      { g: "nyiur1", x: 187.5, y: 314, w: 375, a: 3, pohon: { pusat: [75, 145, 265], v: 0.61, naik: 5 } },
+      { g: "nyiur2", x: 97.5, y: 840, w: 195, a: 3.4, f: 1.3, pohon: { pusat: [72], v: 0.72, naik: 6 } },
+      { g: "nyiur3", x: 520, y: 846, w: 210, a: 2.4, f: 2.4, pohon: { pusat: [518], v: 1, naik: -5 } },
+      { g: "payungpantai", x: 1200, y: 692, w: 128, a: 1 },
+    ],
+    spots: { mempelai: [643,72,643,276], jadwal: [226,428,322,556], lokasi: [1120,292,1062,540], galeri: [244,226,270,384], photobooth: [452,340,506,532], hadiah: [336,528,378,656], rsvp: [214,650,262,794] },
+    easel: [[105,328,145,314,116,388,157,372.5],[164,304,204,290,175,365,216,350],[222,281,262,268.5,233.5,341.5,274.5,326],[278,259,317,246.5,289,318,329.5,302],[333.5,239,372,226.5,344,295,383,281.5]],
+    npc: [[560,640],[740,500],[1130,610],[690,390],[340,440]],
+    roam: [[640,350],[640,400],[700,440],[760,500],[600,600],[480,680],[380,740],[330,500],[322,562],[240,400],[360,345],[480,345],[560,440],[860,300],[760,340],[960,540],[1080,560],[1180,620],[1280,560],[780,680],[780,790],[1000,770],[1100,720],[640,264],[520,560],[960,640],[560,700]],
+    flies: [[90,270],[60,770],[400,820],[170,240],[1100,700],[480,800]],
+    datang: [180,840], masuk: [400,706],
+    mempelai: [[619,215],[669,217]], papan: [643,238],
+    pelaminan: { x: 643, y: 204, w: 255 }, gapura: { x: 214, y: 824, w: 222 },
+    sampul: [393,18,500,277.5],
+    sentuh: [[980,306,1266,562, "🥥 Kelapa mudanya segar, silakan!", [1062,540]], [172,440,296,598, "🏄 Selancar dulu sebelum resepsi?", [322,556]], [768,318,984,462, "🍰 Hidangannya sudah siap, silakan!", [850,470]], [1136,560,1264,694, "⛱️ Teduh di sini, sambil lihat lumba-lumba", [1170,722]]],
+    gerak: [
+      { j: "laut", p: LAUT },
+      { j: "ombak", p: LAUT, l: 13, d: 46, alur: [[0,66],[60,84],[120,97],[180,113],[250,133],[300,143],[325,157],[350,169],[400,172],[432,176]] },
+      { j: "ombak", p: LAUT, l: 13, d: 50, alur: [[862,264],[895,271],[912,280],[922,297],[945,315],[985,325],[1030,333]] },
+      { j: "ombak", p: LAUT, l: 16, d: 58, alur: [[1258,440],[1285,446],[1300,460],[1308,480],[1340,503],[1362,522],[1374,550],[1370,590],[1345,614],[1312,636],[1298,662],[1290,694],[1256,722],[1210,740],[1150,756],[1112,776],[1098,798],[1050,818],[1005,840],[985,858]] },
+      { j: "layar", g: "jukung", w: 92, a: [330,92], b: [1580,66], t: 95, f: 30 },
+      { j: "lumba", g: "lumba", w: 58, t: 11, p: [[1080,170],[1260,240],[1010,120],[1420,190]] },
+      { j: "selam", g: "penyu", w: 46, x: 1444, y: 560, rx: 24, ry: 120, f: 0 },
+      { j: "ayam", g: "kepiting", w: 27, m: 0.02, a: [1236,650], b: [1290,612] }, { j: "ayam", g: "kepiting", w: 24, m: 0.02, a: [968,806], b: [1036,772] },
+      { j: "guling", g: "bolapantai", w: 27, a: [1130,714], b: [1172,708] },
+      ...[[80,280,0],[90,760,1.4],[400,815,2.3]].map(([x, y, f]) => ({ j: "kupu", g: "kupu", w: 17, x, y, f })),
+      { j: "terbang", g: ["camar1", "camar2"], w: 46, y: 58, t: 26, f: 3 }, { j: "terbang", g: ["camar1", "camar2"], w: 34, y: 120, t: 34, f: 19, balik: 1 }, { j: "terbang", g: ["camar1", "camar2"], w: 38, y: 84, t: 26, f: 1.4 },
+      { j: "kilau", x: 1130, y: 150, rx: 350, ry: 130, n: 22 }, { j: "kilau", x: 1440, y: 620, rx: 55, ry: 190, n: 8 }, { j: "sinar", x: 560, y: -40 },
+    ],
+  },
 };
 
 const K = 1400 / 1500, TAU = Math.PI * 2, sk = (v) => (Array.isArray(v) ? v.map(sk) : typeof v === "number" ? v * K : v);
 // Ubah satu tempat ke ukuran dunia. Kunci yang bukan jarak (waktu, jenis, jumlah) dibiarkan.
-const TETAP = new Set(["t", "f", "n", "j", "g", "balik", "nama", "dalam", "besar", "miring", "sinar", "v", "m"]);
+const TETAP = new Set(["t", "f", "n", "j", "g", "balik", "nama", "dalam", "besar", "miring", "sinar", "v", "m", "pusat"]);
 const ubah = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, TETAP.has(k) ? v : k === "occ" || k === "gerak" || k === "tegak" ? v.map(ubah) : v && typeof v === "object" && !Array.isArray(v) ? ubah(v) : sk(v)]));
 const jadi = {}, ambil = (id) => (jadi[id] ||= ubah(LOKASI[id]));
 
@@ -455,6 +508,64 @@ function mesin(e) {
       const m = gbr(o.g); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth, x = o.x + Math.sin(T * 0.45) * 26 + Math.sin(T * 1.3) * 5, y = o.y + Math.sin(T * 0.7 + 1) * 9;
       g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 0.8; g.beginPath(); g.moveTo(...o.a); g.quadraticCurveTo((x + o.a[0]) / 2 + 10, (y + o.a[1]) / 2 + 14, x, y - h * 0.2); g.stroke(); g.save(); g.translate(x, y); g.rotate(Math.sin(T * 0.9) * 0.14); g.drawImage(m, -o.w / 2, -h / 2, o.w, h); g.restore();
     },
+    // laut: gambar air dibuat beriak, ditambah pita cahaya yang bergeser
+    laut(o, T, _, hemat) {
+      const b = (o.k ||= kotak(o.p)), n = hemat ? 56 : 112, dh = b.h / n, c = o.c || simpan(o, (() => {      // tepi lembar air dibuat pudar sekali saja, jadi tidak perlu dipotong ulang di tiap gambar
+        const k = potong({ ...b, p: o.p }, 0), x = k.getContext("2d"), s = k.width / b.w; x.setTransform(s, 0, 0, s, -b.x * s, -b.y * s); x.globalCompositeOperation = "destination-out"; x.lineJoin = "round"; x.beginPath(); let q = o.p[o.p.length - 1]; const pinggir = (u, v) => ["0", "1"].some((d) => Math.abs(u[d] - v[d]) < 0.5 && (u[d] < b[d === "0" ? "x" : "y"] + 1 || u[d] > b[d === "0" ? "x" : "y"] + b[d === "0" ? "w" : "h"] - 1));
+        for (const p of o.p) { if (!pinggir(q, p)) { x.moveTo(...q); x.lineTo(...p); } q = p; } for (const [l, al] of [[9, 0.35], [6, 0.45], [3.4, 0.8]]) { x.lineWidth = l; x.strokeStyle = `rgba(0,0,0,${al})`; x.stroke(); } return k;
+      })()), sh = c.height / n, sx = c.width / b.w;
+      if (!o.baris || o.baris.length !== n) o.baris = Array.from({ length: n }, (_, k) => { let l = 1e9, r = -1e9; for (const y of [k + 0.02, k + 0.5, k + 0.98].map((v) => b.y + v * dh)) o.p.forEach((p, i) => { const q = o.p[(i + 1) % o.p.length]; if ((p[1] > y) !== (q[1] > y)) { const x = p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]); l = Math.min(l, x); r = Math.max(r, x); } }); return [Math.max(b.x, l - 4), Math.min(b.x + b.w, r + 4)]; });
+      const air = (x, y) => { let d = false; for (let i = 0, j = o.p.length - 1; i < o.p.length; j = i++) { const [X, Y] = o.p[i], [U, V] = o.p[j]; if ((Y > y) !== (V > y) && x < (U - X) * (y - Y) / (V - Y) + X) d = !d; } return d; };
+      g.save(); g.imageSmoothingQuality = "low";      // "high" sangat berat untuk ratusan potongan
+      for (let k = 0; k < n; k++) { const y = b.y + k * dh, r = 1.2 + 1.6 * k / n, [l, R] = o.baris[k], w = R - l; if (w > 0 && e.inView(l, y, w, dh)) g.drawImage(c, (l - b.x) * sx, k * sh, w * sx, sh, l + r * (Math.sin(T * 1.5 + y * 0.075) + 0.5 * Math.sin(T * 2.3 - y * 0.16)), y, w, dh + 0.35); }
+      g.lineCap = "round"; for (let i = 0; i < (hemat ? 26 : 48); i++) {
+        const h = T * 0.16 + i * 0.618, k = Math.floor(h), q = h - k, z = (v) => Math.abs(Math.sin((k * 3.7 + i * 9.1) * v) * 43758.5) % 1, y = b.y + z(12.98) * b.h, s = 0.6 + y / b.h, x = b.x + z(78.23) * b.w - q * 16 * s, l = (9 + z(39.4) * 15) * s; if (!e.inView(x - l, y - 6, l * 2, 12) || !air(x - l - 4, y) || !air(x, y + 4) || !air(x + l + 4, y)) continue;
+        g.strokeStyle = `rgba(255,255,255,${0.5 * Math.sin(q * Math.PI)})`; g.lineWidth = 0.9 * s; g.beginPath(); g.moveTo(x - l, y + 1.5); g.quadraticCurveTo(x - l * 0.4, y - 2.6 * s, x, y); g.quadraticCurveTo(x + l * 0.5, y + 2 * s, x + l, y - 0.6); g.stroke();
+      }
+      g.restore();
+    },
+    // ombak di tepi pasir: buih datang dari laut, menjilat pasir, lalu surut. alur = garis air, daratan di kanannya saat ditelusuri
+    ombak(o, T, no) {
+      const P = (o.t2 ||= (() => {
+        const al = o.alur, L = al.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - al[i][0], p[1] - al[i][1]), 0), n = Math.ceil(L / 9), A = Array.from({ length: n + 1 }, (_, i) => di(al, Math.min(0.9999, i / n)));
+        const h = (f, i) => { let s = 0, m = 0; for (let k = -3; k <= 3; k++) { const q = A[i + k]; if (q) { s += q[f]; m++; } } return s / m; };
+        const B = A.map((_, i) => ({ x: h("x", i), y: h("y", i) })); return B.map((p, i) => { const a = B[Math.max(0, i - 2)], b = B[Math.min(n, i + 2)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: p.x, y: p.y, nx: -(b.y - a.y) / l, ny: (b.x - a.x) / l, u: Math.min(1, i / 4, (n - i) / 4) }; });
+      })()), b = (o.k ||= kotak(o.alur)); if (!e.inView(b.x - 60, b.y - 60, b.w + 120, b.h + 120)) return;
+      const garis = (f, mulai = true, balik) => { const q = P.map((p, i) => { const r = f(p, i); return [p.x + p.nx * r, p.y + p.ny * r]; }); if (balik) q.reverse(); mulai ? g.moveTo(...q[0]) : g.lineTo(...q[0]); for (let i = 1; i < q.length - 1; i++) g.quadraticCurveTo(...q[i], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2); g.lineTo(...q[q.length - 1]); };
+      const naik = (w) => (p, i) => p.u * o.l * (0.5 + 0.5 * Math.sin(w - i * 0.07) + 0.13 * Math.sin(i * 0.9 + w * 0.6) + 0.07 * Math.sin(i * 2.1 - w)), W = T * 0.95 + no * 1.7, tepi = naik(W);
+      g.save(); g.lineCap = g.lineJoin = "round";
+      g.fillStyle = "rgba(150,105,55,.13)"; g.beginPath(); garis((p) => p.u * -3); garis((p, i) => p.u * (o.l * 1.12 + 1.5 * Math.sin(i * 0.8)), false, true); g.fill();      // pasir basah
+      g.fillStyle = "rgba(150,226,222,.5)"; g.beginPath(); garis((p) => p.u * -7); garis(tepi, false, true); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 5; g.beginPath(); garis((p, i) => tepi(p, i) - 3); g.stroke();
+      g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = 2.1; g.beginPath(); garis(tepi); g.stroke();
+      g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 1.1; g.setLineDash([16, 7, 5, 9]); g.beginPath(); garis((p, i) => tepi(p, i) * 0.55 - 3 + 1.6 * Math.sin(i * 1.3 + T * 0.5)); g.stroke();
+      jejak(o.p); g.clip(); g.setLineDash([46, 16, 88, 30, 24, 20]);
+      for (let j = 0; j < 3; j++) { const q = (T * 0.075 + j / 3) % 1, a = Math.sin(q * Math.PI); g.lineDashOffset = j * 53 + no * 20; for (const [t, al, s] of [[4.5, 0.16, -2.5], [1.5, 0.72, 0]]) { g.strokeStyle = `rgba(255,255,255,${al * a})`; g.lineWidth = t; g.beginPath(); garis((p, i) => -(1 - q) * o.d + s + 2.6 * Math.sin(i * 0.33 + j * 2 + T * 0.4) + 1.1 * Math.sin(i * 0.9 + j)); g.stroke(); } }
+      g.restore();
+    },
+    // perahu berlayar dari a ke b, mengangguk pelan di atas air
+    layar(o, T) {
+      const m = gbr(o.g); if (!ready(m)) return; const k = ((T + o.f) / o.t) % 1, h = o.w * m.naturalHeight / m.naturalWidth, x = o.a[0] + (o.b[0] - o.a[0]) * k, y = o.a[1] + (o.b[1] - o.a[1]) * k; if (!e.inView(x - o.w, y - h, o.w * 2, h + 20)) return;
+      g.save(); g.globalAlpha = Math.min(1, k * 12); g.lineCap = "round"; g.lineWidth = 1.1; for (let i = 0; i < 5; i++) { const q = (T * 0.4 + i / 5) % 1; g.strokeStyle = `rgba(255,255,255,${0.6 * (1 - q)})`; g.beginPath(); g.moveTo(x - o.w * (0.3 + q * 0.5), y + 1 + (i % 2) * 3); g.lineTo(x - o.w * (0.42 + q * 0.62), y + 1.5 + (i % 2) * 3.4); g.stroke(); }
+      g.fillStyle = "rgba(10,70,110,.22)"; g.beginPath(); g.ellipse(x, y, o.w * 0.46, 4, 0, 0, TAU); g.fill(); g.translate(x, y + Math.sin(T * 1.5) * 1.2); g.rotate(Math.sin(T * 1.1) * 0.035); g.drawImage(m, -o.w / 2, -h + 4, o.w, h); g.restore();
+    },
+    // lumba-lumba melompat bergantian di titik-titik p
+    lumba(o, T) {
+      const m = gbr(o.g); if (!ready(m)) return; const n = Math.floor(T / o.t), s = T - n * o.t, [x, y] = o.p[n % o.p.length], D = 1.5, h = o.w * m.naturalHeight / m.naturalWidth, R = o.w * 0.95, q = s / D;
+      const riak = (X, t) => { if (t < 0 || t > 1.6) return; const p = t / 1.6; g.lineWidth = 1.4; for (let r = 0; r < 3; r++) { g.strokeStyle = `rgba(255,255,255,${0.75 * (1 - p)})`; g.beginPath(); g.ellipse(X, y, 5 + (p * 26) * (0.5 + r * 0.3), 2 + p * 7 * (0.5 + r * 0.3), 0, 0, TAU); g.stroke(); } if (t < 0.7) { g.fillStyle = "rgba(255,255,255,.9)"; for (let i = 0; i < 8; i++) { const v = (i - 3.5) * 9, a = 26 + (i * 7 % 5) * 5; g.beginPath(); g.arc(X + v * t, y - a * t * 1.6 + 62 * t * t, 1.5 * (1 - t), 0, TAU); g.fill(); } } };
+      if (!e.inView(x - 90, y - 90, 180, 120)) return; g.save(); if (q < 1) { g.save(); g.beginPath(); g.rect(x - 140, y - 160, 280, 160); g.clip(); g.translate(x - R + 2 * R * q, y + 24 - Math.sin(q * Math.PI) * 58); g.rotate(-0.75 + 1.75 * q); g.drawImage(m, -o.w / 2, -h / 2, o.w, h); g.restore(); }
+      riak(x - R * 0.72, s - 0.12); riak(x + R * 0.72, s - D * 0.86); g.restore();
+    },
+    // penyu dilihat dari atas, berenang berkeliling tepat di bawah permukaan
+    selam(o, T) {
+      const m = gbr(o.g); if (!ready(m)) return; const a = T * 0.13 + o.f, x = o.x + Math.cos(a) * o.rx, y = o.y + Math.sin(a) * o.ry, h = o.w * m.naturalHeight / m.naturalWidth, kayuh = Math.sin(T * 2.2); if (!e.inView(x - o.w, y - o.w, o.w * 2, o.w * 2)) return;
+      g.save(); g.fillStyle = "rgba(10,80,100,.2)"; g.beginPath(); g.ellipse(x + 7, y + 10, o.w * 0.4, o.w * 0.3, 0, 0, TAU); g.fill(); g.translate(x, y); g.rotate(Math.atan2(Math.cos(a) * o.ry, -Math.sin(a) * o.rx) + kayuh * 0.05); g.scale(1 + kayuh * 0.03, 1 - kayuh * 0.07); g.globalAlpha = 0.82; g.drawImage(m, -o.w / 2, -h / 2, o.w, h); g.restore();
+    },
+    // bola bergulir bolak-balik tertiup angin
+    guling(o, T) {
+      const m = gbr(o.g); if (!ready(m)) return; const k = 0.5 - 0.5 * Math.cos(T * 0.5 + 0.6 * Math.sin(T * 0.31)), X = o.b[0] - o.a[0], x = o.a[0] + X * k, y = o.a[1] + (o.b[1] - o.a[1]) * k; g.fillStyle = "rgba(60,40,20,.2)"; g.beginPath(); g.ellipse(x + 2, y, o.w * 0.46, o.w * 0.14, 0, 0, TAU); g.fill();
+      g.save(); g.translate(x, y - o.w / 2 + 1); g.rotate(X * k / (o.w / 2)); g.drawImage(m, -o.w / 2, -o.w / 2, o.w, o.w); g.restore();
+    },
   }, ATAS = {      // digambar setelah orang
     terbang(o, T) {
       const p = ((T + o.f) / o.t) % 1, x = -60 + p * 1.7 * 1500, X = o.balik ? 1400 - x : x; if (x > 1460) return; const m = gbr(o.g[Math.sin(T * 7 + o.f * 3) > 0 ? 0 : 1]); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth;
@@ -494,9 +605,21 @@ function mesin(e) {
   const jalan = (tabel) => (L, T, hemat, diam) => ready(e.map()) && L.gerak.forEach((o, i) => { if (tabel[o.j] && !(diam && !["umbul", "lampion", "lilin", "gondola", "melayang", "zebra", "untai", "gantung"].includes(o.j))) tabel[o.j](o, diam ? 0 : T, i, hemat, L); });
   // Dekor berdiri di atas gambar: selalu digambar, diurutkan bersama orang
   const dekor = (d, o) => { const m = img("dekor/" + d); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth; g.save(); g.transform(1, o.miring || 0, 0, 1, o.x, o.y); g.drawImage(m, -o.w / 2, -h, o.w, h); g.restore(); };
+  // Pohon kelapa: ujung pelepah naik-turun menurut jaraknya dari pusat tajuk, lalu seluruh pohon condong tertiup angin.
+  // Condongnya hanya ke kiri karena sebagian pohon terpotong tepi gambar.
+  const kelapa = (o, T, m, h) => {
+    const X = o.x - o.w / 2, Y = o.y - h, D = o.pohon, f = o.f || 0; if (!e.inView(X - 12, Y - 12, o.w + 24, h + 24)) return;
+    const q = (o.q ||= { x: X, y: Y, w: o.w, h }); lembar(q, T, Math.round(f * 3), 12, (x) => {
+      const s = q.s, W = m.naturalWidth, H = m.naturalHeight, N = Math.ceil(o.w / 8), M = 30, k = (o.tmp ||= document.createElement("canvas")), kw = Math.ceil(o.w * s), kh = Math.ceil((h + 24) * s); if (k.width !== kw || k.height !== kh) { k.width = kw; k.height = kh; }
+      const c = k.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, kw, kh); c.setTransform(s, 0, 0, s, 0, 12 * s); if (D.v < 1) c.drawImage(m, 0, H * D.v, W, H * (1 - D.v), 0, h * D.v, o.w, h * (1 - D.v));
+      for (let i = 0; i < N; i++) { const u = (i + 0.5) / N * o.w, r = Math.min(...D.pusat.map((p) => Math.abs(u + X - p * K))) / 95, d = -D.naik * Math.pow(Math.min(1.1, r), 1.4) * (0.5 + 0.36 * Math.sin(T * 1.7 + f + u * 0.012) + 0.14 * Math.sin(T * 3.7 + u * 0.05)); c.drawImage(m, i * W / N, 0, W / N, H * D.v, i * o.w / N, d, o.w / N + 0.35, h * D.v + (D.v < 1 ? 0.4 : 0)); }
+      const L = h + 24; for (let i = 0; i < M; i++) { const y = -12 + (i + 0.5) * L / M, up = Math.max(0, 1 - y / h); x.drawImage(k, 0, i * kh / M, kw, kh / M, -o.a * Math.min(1.3, up * up) * (1 + Math.sin(T * 0.95 + f) * 0.75 + 0.25 * Math.sin(T * 2.1 + f + up)), -12 + i * L / M, o.w, L / M + 0.35); }
+    });
+  };
   // Benda berdiri di lantai, diurutkan bersama orang; a = kuat ayunan di ujung atas
   const tegak = (o, T) => {
     const m = gbr(o.g); if (!ready(m)) return; const h = o.w * m.naturalHeight / m.naturalWidth, n = o.a ? 18 : 1, sh = m.naturalHeight / n, dh = h / n;
+    if (o.pohon) return kelapa(o, T, m, h);
     if (!o.jemur) { g.fillStyle = "rgba(60,40,20,.18)"; g.beginPath(); g.ellipse(o.x, o.y - 1, o.w * 0.36, o.w * 0.09, 0, 0, TAU); g.fill(); }
     if (o.jemur) {      // jemuran: tiangnya diam, hanya kainnya yang tertiup angin
       const W = m.naturalWidth, H = m.naturalHeight, X = o.x - o.w / 2, Y = o.y - h, t = 0.09, N = 24; for (const u of [0, 1 - t]) g.drawImage(m, u * W, 0, t * W, H, X + u * o.w, Y, t * o.w, h);
@@ -540,7 +663,7 @@ function mesin(e) {
     const m = gbr(k.g), h = ready(m) ? k.w * m.naturalHeight / m.naturalWidth : 0, x = J.arah > 0 ? k.s - k.w / 2 : 1400 - k.s + k.w / 2;
     return { x, y: J.y, w: k.w, h, f: () => { if (!h || !e.inView(x - k.w / 2, J.y - h, k.w, h + 8)) return; g.fillStyle = "rgba(30,30,40,.26)"; g.beginPath(); g.ellipse(x, J.y - 2, k.w * 0.49, 6, 0, 0, TAU); g.fill(); g.save(); g.translate(x, J.y - (k.v > 4 ? Math.abs(Math.sin(k.s * 0.22)) * 0.7 : 0)); g.scale(J.arah, 1); g.drawImage(m, -k.w / 2, -h, k.w, h); g.restore(); } };
   }));
-  return { lalin, tahan, tepi, kendaraan, diJalan: (L, y) => Boolean(L?.lalu) && diJalan(L.lalu, y), bawah: jalan(BAWAH), atas: jalan(ATAS), dekor, tegak, potong: (o) => { const b = kotak(o.p); Object.assign(o, b); simpan(o, potong({ ...b, p: o.p }, 0)); return o; }, lupa: (L) => { L.gerak.forEach((o) => { o.c = o.lbr = null; }); L.occ.forEach((o) => { o.c = null; }); } };
+  return { lalin, tahan, tepi, kendaraan, diJalan: (L, y) => Boolean(L?.lalu) && diJalan(L.lalu, y), bawah: jalan(BAWAH), atas: jalan(ATAS), dekor, tegak, potong: (o) => { const b = kotak(o.p); Object.assign(o, b); simpan(o, potong({ ...b, p: o.p }, 0)); return o; }, lupa: (L) => { L.gerak.forEach((o) => { o.c = o.lbr = null; }); L.occ.forEach((o) => { o.c = null; }); L.tegak?.forEach((o) => { o.q = o.tmp = null; }); } };
 }
 window.LATAR = { LOKASI, DEKOR, ambil, mesin };
 })();
